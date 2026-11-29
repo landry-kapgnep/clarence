@@ -64,3 +64,22 @@ Les décisions d'implémentation et les pièges trouvés sont dans
 [docs/notes-techniques.md](docs/notes-techniques.md). Les défauts de détection
 connus dans
 [docs/roadmap-detection.md](docs/roadmap-detection.md).
+
+## Licence
+
+AGPL-3.0-or-later, texte complet dans [LICENSE](LICENSE).
+
+Concrètement : le code est libre de lire, d'utiliser, de modifier et de
+redistribuer. En échange, si vous le redistribuez ou si vous l'exploitez
+**en service réseau**, vos modifications doivent être publiées sous la même
+licence. C'est l'article 13 de l'AGPL, celui qui la distingue de la GPL.
+
+Une **licence commerciale** est disponible pour qui veut l'intégrer dans un
+produit fermé ou l'exploiter en service sans publier ses modifications :
+ouvrez une issue.
+
+Toutes les dépendances embarquées sont en MIT ou Apache-2.0, compatibles avec
+l'AGPL. Les poids du modèle ne sont pas redistribués ici : l'extension les
+télécharge depuis Hugging Face au premier lancement. `onnx-community/gliner_small-v2`
+ne déclare pas de licence, mais il est converti depuis
+`urchade/gliner_small-v2`, qui est en Apache-2.0.
