@@ -1,6 +1,6 @@
 # Clarence
 
-Chrome extension that strips personal data (PII) from pasted text or documents before sending them to Gemini, ChatGPT, or Claude, and optionally compresses prompts to save tokens. Everything runs **client-side inside the browser** — no external backend or cloud API ever sees raw user data.
+Chrome extension that strips personal data (PII) from pasted text or documents before sending them to Gemini, ChatGPT, or Claude, and optionally compresses prompts to save tokens. Everything runs client-side inside the browser no external backend or cloud API ever sees raw user data.
 
 [MP4.Demo.Clarence.mp4](https://github.com/user-attachments/assets/0296c3d0-6c54-43a5-baac-0551b3188704)
 
