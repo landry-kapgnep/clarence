@@ -17,3 +17,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      
+env:
+  npm_config_onnxruntime_node_install_cuda: "skip"
