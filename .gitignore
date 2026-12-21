@@ -39,6 +39,10 @@ tools/filtre/*.txt
 .env.*
 !.env.example
 
+# Artefacts locaux de signature/publication Chrome, jamais des sources.
+/extension.crx
+/extension.pem
+
 # Notes de travail et brief produit : restent en local, hors du dépôt public.
 # Ils contiennent le positionnement, le pricing et la stratégie — rien qui doive
 # être lisible par un concurrent ou un recruteur.

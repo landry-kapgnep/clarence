@@ -105,5 +105,4 @@ Two practical notes, both learned the hard way:
 Apache 2.0, inherited from the upstream model. Copyright Microsoft Corporation.
 See the `NOTICE` file in this repository.
 
-Converted for [Clarence](https://github.com/landry-kapgnep/clarence), a
-client-side PII anonymizer for LLM prompts.
+Converted for Clarence, a client-side PII anonymizer for LLM prompts.

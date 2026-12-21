@@ -4205,39 +4205,71 @@ function mergeEntities(regexEntities, nerEntities) {
 }
 
 // src/engine/masking.js
-var TYPE_LABELS = {
-  PER: "PERSONNE",
-  ORG: "ENTREPRISE",
-  LOC: "LIEU",
-  MISC: "DIVERS",
-  EMAIL: "EMAIL",
-  TELEPHONE: "TELEPHONE",
-  IBAN: "IBAN",
-  CARTE_BANCAIRE: "CARTE",
-  NIR: "NIR",
-  SIRET_SIREN: "SIRET",
-  CODE_POSTAL_VILLE: "CODE_POSTAL",
-  MONTANT: "MONTANT",
-  ADRESSE: "ADRESSE",
-  DATE_NAISSANCE: "DATE_NAISSANCE",
-  REFERENCE: "REFERENCE",
-  IP: "IP",
-  MAC: "MAC",
-  BIC: "BIC",
-  PSEUDO: "PSEUDO",
-  DATE: "DATE",
-  ID_NATIONAL: "ID_NATIONAL",
-  // Apportés par le NER zero-shot (gliner.js), hors de portée des catégories
-  // figées du modèle BERT. SANTE et NATIONALITE sont des données sensibles au
-  // sens RGPD (art. 9), d'où leur masquage par défaut.
-  POSTE: "POSTE",
-  NATIONALITE: "NATIONALITE",
-  ETABLISSEMENT: "ETABLISSEMENT",
-  SANTE: "SANTE"
+var TYPE_LABELS_BY_LOCALE = {
+  fr: {
+    PER: "PERSONNE",
+    ORG: "ENTREPRISE",
+    LOC: "LIEU",
+    MISC: "DIVERS",
+    EMAIL: "EMAIL",
+    TELEPHONE: "TELEPHONE",
+    IBAN: "IBAN",
+    CARTE_BANCAIRE: "CARTE",
+    NIR: "NIR",
+    SIRET_SIREN: "SIRET",
+    CODE_POSTAL_VILLE: "CODE_POSTAL",
+    MONTANT: "MONTANT",
+    ADRESSE: "ADRESSE",
+    DATE_NAISSANCE: "DATE_NAISSANCE",
+    REFERENCE: "REFERENCE",
+    IP: "IP",
+    MAC: "MAC",
+    BIC: "BIC",
+    PSEUDO: "PSEUDO",
+    DATE: "DATE",
+    ID_NATIONAL: "ID_NATIONAL",
+    // Apportés par le NER zero-shot (gliner.js), hors de portée des catégories
+    // figées du modèle BERT. SANTE et NATIONALITE sont des données sensibles au
+    // sens RGPD (art. 9), d'où leur masquage par défaut.
+    POSTE: "POSTE",
+    NATIONALITE: "NATIONALITE",
+    ETABLISSEMENT: "ETABLISSEMENT",
+    SANTE: "SANTE"
+  },
+  en: {
+    PER: "PERSON",
+    ORG: "COMPANY",
+    LOC: "LOCATION",
+    MISC: "OTHER",
+    EMAIL: "EMAIL",
+    TELEPHONE: "PHONE",
+    IBAN: "IBAN",
+    CARTE_BANCAIRE: "CARD",
+    NIR: "NIR",
+    SIRET_SIREN: "SIRET",
+    CODE_POSTAL_VILLE: "POSTCODE",
+    MONTANT: "AMOUNT",
+    ADRESSE: "ADDRESS",
+    DATE_NAISSANCE: "BIRTH_DATE",
+    REFERENCE: "REFERENCE",
+    IP: "IP",
+    MAC: "MAC",
+    BIC: "BIC",
+    PSEUDO: "HANDLE",
+    DATE: "DATE",
+    ID_NATIONAL: "NATIONAL_ID",
+    POSTE: "JOB_TITLE",
+    NATIONALITE: "NATIONALITY",
+    ETABLISSEMENT: "SCHOOL",
+    SANTE: "HEALTH"
+  }
 };
+var labelsPourLocale = (locale) => locale && String(locale).toLowerCase().startsWith("en") ? TYPE_LABELS_BY_LOCALE.en : TYPE_LABELS_BY_LOCALE.fr;
 var escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 var MOTIF_PLACEHOLDER = new RegExp(
-  "^\\[?(?:" + [...new Set(Object.values(TYPE_LABELS))].join("|") + ")_\\d+\\]?$"
+  "^\\[?(?:" + [...new Set(
+    Object.values(TYPE_LABELS_BY_LOCALE).flatMap((m) => Object.values(m))
+  )].join("|") + ")_\\d+\\]?$"
 );
 var estPlaceholder = (valeur) => MOTIF_PLACEHOLDER.test(String(valeur || "").trim());
 function compterOccurrences(texte, aiguille) {
@@ -4251,13 +4283,14 @@ function compterOccurrences(texte, aiguille) {
 }
 function maskText(text, entities, opts = {}) {
   const pseudonymize = opts.pseudonymize || null;
+  const typeLabels = labelsPourLocale(opts.locale);
   const byValue = /* @__PURE__ */ new Map();
   const counters = /* @__PURE__ */ new Map();
   const mapping = [];
   let out = "";
   let cursor = 0;
   for (const e of entities) {
-    const label = TYPE_LABELS[e.type] || e.type;
+    const label = typeLabels[e.type] || e.type;
     const key = label + " " + e.value;
     let ph = byValue.get(key);
     if (!ph) {

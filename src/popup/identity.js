@@ -32,17 +32,17 @@ export const IDENTITY_KEY = 'clarenceIdentity';
 export const IDENTITY_ESSENTIELS = new Set(['prenom', 'nom']);
 
 export const IDENTITY_FIELDS = [
-  ['prenom', 'Prénom(s)'],
-  ['nom', 'Nom(s) de famille'],
-  ['emails', 'Emails'],
-  ['telephones', 'Téléphones'],
-  ['adresse', 'Adresse postale'],
-  ['ville', 'Ville'],
-  ['dateNaissance', 'Date de naissance'],
-  ['employeurs', 'Employeur(s), entreprise(s)'],
-  ['ecoles', 'École(s), université(s)'],
-  ['pseudos', 'Pseudos, handles (GitHub, LinkedIn…)'],
-  ['autres', 'Autres termes à toujours masquer']
+  ['prenom', 'identite_champ_prenom'],
+  ['nom', 'identite_champ_nom'],
+  ['emails', 'identite_champ_emails'],
+  ['telephones', 'identite_champ_telephones'],
+  ['adresse', 'identite_champ_adresse'],
+  ['ville', 'identite_champ_ville'],
+  ['dateNaissance', 'identite_champ_date_naissance'],
+  ['employeurs', 'identite_champ_employeurs'],
+  ['ecoles', 'identite_champ_ecoles'],
+  ['pseudos', 'identite_champ_pseudos'],
+  ['autres', 'identite_champ_autres']
 ];
 
 const splitLines = v => String(v ?? '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);

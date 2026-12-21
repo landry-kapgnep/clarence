@@ -113,7 +113,7 @@ if (!document.getElementById(HOST_ID)) {
 
 const btn = document.createElement('button');
 btn.className = 'btn';
-btn.title = 'Clarence';
+btn.title = chrome.i18n.getMessage('content_button_title');
 
 const img = document.createElement('img');
 img.src = chrome.runtime.getURL('popup/img/ClarenceFairySimpleLogo.png');
@@ -156,7 +156,7 @@ btn.style.cursor = 'pointer';
     const open = forcerOuverture === true ? true : frame.classList.toggle('open');
     if (forcerOuverture === true) frame.classList.add('open');
     btn.classList.toggle('open-state', open);
-    btn.title = open ? 'Fermer Clarence' : 'Clarence — anonymisez vos données';
+    btn.title = chrome.i18n.getMessage(open ? 'content_button_close_title' : 'content_button_title');
     return open;
   }
 

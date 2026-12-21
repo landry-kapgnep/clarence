@@ -82,14 +82,11 @@ d'évaluation de solvabilité.
 
 ### URL de la politique de confidentialité
 
-Pour soumettre tout de suite, l'URL GitHub du fichier suffit :
+Publier la politique à une URL HTTPS publique avant la soumission. Ne pas
+utiliser l'URL du dépôt si elle expose un compte personnel.
 
-```
-https://github.com/landry-kapgnep/clarence/blob/master/docs/politique-confidentialite.md
-```
-
-Si un site apparaît un jour, repointer vers lui et mettre `homepage_url` à jour
-dans le manifest.
+Le champ `homepage_url` du manifest reste absent tant qu'aucune page publique
+ne doit être associée à l'extension.
 
 ## Vérification par un tiers
 
@@ -148,9 +145,6 @@ mettre dans la description : un reviewer sceptique doit pouvoir trancher seul.
 > Limite connue : en mode PDF « Préserver », les tableaux sont mal
 > reconstruits.
 >
-> Code source et mesures de fiabilité :
-> https://github.com/landry-kapgnep/clarence
-
 ### Captures d'écran **[À FAIRE]**
 
 1 à 5, en **1280x800** (ou 640x400). Le plus convaincant, dans cet ordre :

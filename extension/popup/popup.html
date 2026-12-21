@@ -55,8 +55,8 @@
             <span class="info-tip-box" data-i18n-html="aide_remplace_par_des_noms_plausibles_plutot_que">Remplace par des noms <strong>plausibles</strong> plutôt que <code>[PERSONNE_1]</code>. La même personne garde le même pseudonyme d'un bout à l'autre. <br><br>Poste, nationalité et santé gardent leur étiquette : inventer un faux plausible y tromperait l'IA.</span>
           </span>
         </label>
-        <label class="option-sous" id="pseudoLocaleLabel" hidden>
-          Langue
+          <label class="option-sous" id="pseudoLocaleLabel" hidden>
+            <span data-i18n="langue">Langue</span>
           <select id="pseudoLocale" aria-label="Langue des pseudonymes" data-i18n-aria="langue_des_pseudonymes" class="mini-select">
             <option value="fr" data-i18n="francais">Français</option>
             <option value="en" data-i18n="anglais">Anglais</option>
@@ -65,7 +65,7 @@
       </div>
 
       <details id="customRules">
-        <summary class="section-titre" data-i18n="personnaliser_le_masquage">Personnaliser le masquage</summary>
+        <summary class="section-titre" data-i18n="personnaliser_le_masquage">Règles de masquage</summary>
         <div class="custom-body">
           <div class="profile-bar">
             <select id="profileSelect" aria-label="Profil d’anonymisation" data-i18n-aria="profil_danonymisation" class="profile-select"></select>
@@ -98,30 +98,35 @@
       </div>
 
       <section id="results" class="bloc" hidden>
-        <h2 data-i18n="detections">Détections</h2>
+        <h2 class="titre-fond titre-fond--detections" data-i18n="detections">Détections</h2>
         <div class="panel" id="annotated"></div>
         <button class="btn-ghost overlay-trigger" id="annotatedMoreBtn" hidden data-i18n="voir_tout">Voir tout</button>
 
-        <h2 data-i18n="texte_propre">Texte propre</h2>
+        <h2 class="titre-fond titre-fond--propre" data-i18n="texte_propre">Texte propre</h2>
         <div class="panel" id="masked"></div>
         <button class="btn-ghost overlay-trigger" id="maskedMoreBtn" hidden data-i18n="voir_tout">Voir tout</button>
         <div class="controls">
-          <button class="btn-primary" id="copyBtn"><img src="img/ClarenceCpButtonW.png" class="cpbtn" alt="Copier" data-i18n-alt="copier"></button>
+          <button class="btn-primary" id="copyBtn"><img src="img/ClarenceCpButton.png" class="cpbtn" alt="" aria-hidden="true"><span data-i18n="copier">Copier</span></button>
           <span class="status" id="copyStatus"></span>
         </div>
 
+        <h2 class="titre-fond titre-fond--corrections" data-i18n="corrections">Corrections</h2>
         <div class="mapping-bloc">
-          <div class="groupe-titre" data-i18n="corrections">Corrections</div>
-          <div id="mappingWrap"></div>
+          <div class="mapping-scroll" id="mappingScroll">
+            <div id="mappingWrap"></div>
+            <div class="mapping-scroll-footer">
+              <button type="button" class="scroll-arrow scroll-arrow--down" id="mappingScrollDown" aria-label="Défiler vers le bas" data-i18n-aria="defiler_vers_le_bas" title="Défiler vers le bas" data-i18n-title="defiler_vers_le_bas" hidden><span aria-hidden="true">▼</span></button>
+            </div>
+          </div>
         </div>
       </section>
       </div>
 
       <div id="fileMode" hidden>
         <label class="field-label" for="fileInput"><span data-i18n="fichier">Fichier</span></label>
-        <div class="dropzone" id="dropzone">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Glisse un fichier ici, ou clique pour le choisir" data-i18n-aria="glisse_un_fichier_ici">
           <input type="file" id="fileInput" accept=".csv,.xlsx,.docx,.pdf,.jpg,.jpeg,.png" hidden>
-          <p class="dropzone-main"><button class="link-btn" id="filePickBtn"><img src="img/ClarenceFlW.png" class="cpbtn" alt="Choisir un fichier" data-i18n-alt="choisir_un_fichier"></button></p>
+          <p class="dropzone-main"><span class="link-btn" aria-hidden="true"><img src="img/ClarenceFlW.png" class="cpbtn" alt="" aria-hidden="true"></span></p>
           <p class="dropzone-verbe" data-i18n="glisse_un_fichier_ici">Glisse un fichier ici, ou clique pour le choisir</p>
           <p class="hint">CSV, XLSX, DOCX, PDF, JPG, PNG</p>
         </div>
@@ -155,10 +160,9 @@
           </label>
         </div>
 
-        <!-- GRILLE D'OPTIONS. Deux colonnes de largeur égale : les boutons ont
-             la même proportion sans qu'on la règle à la main. Les sous-options
-             occupent la RANGÉE DU DESSOUS, chacune épinglée sous son bouton -
-             celle qui apparaît ne déplace donc pas l'autre. -->
+        <!-- GRILLE D'OPTIONS. Les réglages de langue et de texte conservé
+             restent chacun sous leur commande. Les règles de masquage suivent
+             la grille et occupent toute sa largeur. -->
         <div class="options-grille" id="fileOptionsGrille">
           <label class="option-btn teinte-pseudo" id="fileRealisticBtn">
             <input type="checkbox" id="fileRealisticToggle">
@@ -186,15 +190,17 @@
           </span>
           </label>
 
+
+
           <label class="option-sous" id="filePseudoLocaleLabel" hidden>
-            Langue
+            <span data-i18n="langue">Langue</span>
             <select id="filePseudoLocale" aria-label="Langue des pseudonymes" data-i18n-aria="langue_des_pseudonymes" class="mini-select">
               <option value="fr" data-i18n="francais">Français</option>
               <option value="en" data-i18n="anglais">Anglais</option>
             </select>
           </label>
           <label class="option-sous" id="fileCompressTauxLabel" hidden>
-            Texte conservé
+            <span data-i18n="texte_conserve">Texte conservé</span>
             <select id="fileCompressTaux" aria-label="Taux de compression" data-i18n-aria="taux_de_compression" class="mini-select">
               <option value="0.7">70 %</option>
               <option value="0.5" selected>50 %</option>
@@ -204,7 +210,7 @@
         </div>
 
         <details id="fileCustomRules">
-          <summary class="section-titre" data-i18n="personnaliser_le_masquage">Personnaliser le masquage</summary>
+          <summary class="section-titre" data-i18n="personnaliser_le_masquage">Règles de masquage</summary>
           <div class="custom-body">
             <!-- Termes propres à CE document, hors profil : les champs du bloc
                  suivant sont ÉCRASÉS au chargement d'un profil, et « Enregistrer »
@@ -222,11 +228,11 @@
             <div class="groupe-titre" data-i18n="pour_ce_document">Pour ce document</div>
             <div id="docTerms">
               <div class="doc-terms-grid">
-                <label class="hint" for="docKeep">Ne jamais masquer
-                  <textarea id="docKeep" class="mini" placeholder="ChatGPT, MT, OpenAI"></textarea>
+                <label class="hint" for="docKeep"><span data-i18n="ne_jamais_masquer">Ne jamais masquer</span>
+                  <textarea id="docKeep" class="mini" placeholder="ChatGPT, MT, OpenAI" data-i18n-placeholder="exemple_outils_a_ne_pas_masquer"></textarea>
                   <span class="termes-lus" id="docKeepLus"></span>
                 </label>
-                <label class="hint" for="docMask">Toujours masquer
+                <label class="hint" for="docMask"><span data-i18n="toujours_masquer">Toujours masquer</span>
                   <textarea id="docMask" class="mini" placeholder="nom du client, nom de code" data-i18n-placeholder="nom_du_client_nom_de_code"></textarea>
                   <span class="termes-lus" id="docMaskLus"></span>
                 </label>
@@ -250,14 +256,17 @@
             <span class="termes-lus" id="fileAlwaysKeepLus"></span>
           </div>
         </details>
+
+
         </div>
 
         <div id="fileChosen" hidden>
-          <p class="file-chosen-line"><strong class="file-name-pill" id="fileName"><span class="file-name-main"></span><span class="file-name-ext" hidden></span></strong> <span class="hint" id="fileSize"></span> <span class="poids-badge" id="filePoids" hidden></span></p>
+          <p class="file-chosen-line"><strong class="file-name-pill" id="fileName"><span class="file-name-main"></span><span class="file-name-ext" hidden></span></strong><span class="hint" id="fileSize"></span><span class="poids-badge" id="filePoids" hidden></span></p>
           <div class="controls">
             <button class="btn-primary" id="fileAnalyzeBtn" data-i18n="anonymiser">Anonymiser</button>
-            <button class="btn-ghost" id="fileCancelBtn" hidden data-i18n="annuler">Annuler</button>
+            <button class="btn-ghost" id="fileCancelBtn" hidden aria-label="Annuler" data-i18n-aria="annuler" title="Annuler" data-i18n-title="annuler">×</button>
             <button class="btn-ghost" id="fileResetBtn" data-i18n="changer_de_fichier">Changer de fichier</button>
+            <div id="fileEtapes"></div>
           </div>
         </div>
 
@@ -266,44 +275,44 @@
              affiche sa jauge, une étape finie devient une puce « terminé ✓ ».
              Ajouter une étape optionnelle plus tard = une ligne de déclaration,
              aucun markup à écrire. -->
-        <div id="fileEtapes"></div>
         <div class="engine-badge" id="fileEngineBadge" hidden></div>
         <div class="status" id="fileStatus"></div>
-        <!-- Suggestion de profil : PROPOSE, n'applique jamais tout seul. Voir
-           src/engine/type-document.js - un masquage changé en silence casserait
-           l'UX de relecture, qui est la colonne vertébrale du produit. -->
-        <div class="suggestion" id="fileProfileSuggest" hidden>
-          <span class="suggestion-txt" id="fileProfileSuggestTxt"></span>
-          <button class="btn-ghost profile-btn" id="fileProfileSuggestApply" data-i18n="appliquer">Appliquer</button>
-          <button class="btn-ghost profile-btn" id="fileProfileSuggestDismiss" title="Ignorer" data-i18n-title="ignorer">×</button>
-        </div>
 
         <section id="fileResults" class="bloc" hidden>
           <h2 class="visuellement-cache" data-i18n="resultat">Résultat</h2>
           <div class="controls">
-            <button class="btn-primary" id="fileDownloadBtn"><img class="dlbtn" src="img/ClarenceDlButtonW.png" alt="" aria-hidden="true"><span data-i18n="telecharger">Télécharger</span></button>
-            <button class="btn-ghost" id="fileCopyBtn" hidden><img class="cpbtn" src="img/ClarenceCpButtonW.png" alt="" aria-hidden="true"><span data-i18n="copier">Copier</span></button>
             <button id="dragCard" class="btn-ghost drag-card" hidden>
-              <span class="drag-card-icon" aria-hidden="true">⇠</span>
+              <svg class="drag-card-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M17 10H3m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
               <span data-i18n="vers_la_page">Vers la page</span>
             </button>
+            <button class="btn-primary" id="fileDownloadBtn"><img class="dlbtn" src="img/ClarenceDlButtonW.png" alt="" aria-hidden="true"><span data-i18n="telecharger">Télécharger</span></button>
+            <div class="suggestion" id="fileProfileSuggest" hidden>
+              <span class="suggestion-txt" id="fileProfileSuggestTxt"></span>
+              <button class="btn-ghost profile-btn" id="fileProfileSuggestApply" data-i18n="appliquer">Appliquer</button>
+              <button class="btn-ghost profile-btn" id="fileProfileSuggestDismiss" title="Ignorer" data-i18n-title="ignorer">×</button>
+            </div>
           </div>
-          <span class="status" id="fileCopyStatus"></span>
           <p class="status" id="fileSummary"></p>
 
+        <h2 class="titre-fond titre-fond--corrections" data-i18n="corrections">Corrections</h2>
         <div class="mapping-bloc">
-            <div class="groupe-titre" data-i18n="corrections">Corrections</div>
+          <div class="mapping-scroll" id="fileMappingScroll">
             <div id="fileMappingWrap"></div>
+            <div class="mapping-scroll-footer">
+              <button type="button" class="scroll-arrow scroll-arrow--down" id="fileMappingScrollDown" aria-label="Défiler vers le bas" data-i18n-aria="defiler_vers_le_bas" title="Défiler vers le bas" data-i18n-title="defiler_vers_le_bas" hidden><span aria-hidden="true">▼</span></button>
+            </div>
           </div>
         </section>
       </div>
 
       <section class="reinject" id="reinjectSection" hidden>
         <div class="controls">
-          <button class="btn-ghost" id="toggleReinjectBtn" data-i18n="desanonymiser_une_reponse">Désanonymiser une réponse</button>
+          <button class="btn-ghost titre-fond--desanonymiser" id="toggleReinjectBtn" data-i18n="desanonymiser_une_reponse">Désanonymiser une réponse</button>
         </div>
         <div id="reinjectZone" class="bloc" hidden>
-          <h2 data-i18n="desanonymiser">Désanonymiser </h2>
+          <h2 class="titre-fond titre-fond--desanonymiser" data-i18n="desanonymiser">Désanonymiser </h2>
           <textarea id="reinjectInput" aria-label="Réponse à désanonymiser" data-i18n-aria="reponse_a_desanonymiser" placeholder="Colle la réponse contenant [PERSONNE_1], [EMAIL_1]…" data-i18n-placeholder="colle_la_reponse_contenant_personne_1_email"></textarea>
           <div class="controls">
             <button class="btn-primary" id="reinjectBtn" data-i18n="desanonymiser">Désanonymiser</button>
@@ -368,8 +377,7 @@
       <div class="overlay-body identity-body">
         <!-- Les deux garanties tiennent en une ligne : ce que ça fait, et où
              ça reste. Le reste était de la réassurance répétée. -->
-        <p class="hint"><strong data-i18n="toujours_masquees">Toujours masquées</strong>, sans dépendre de la
-        détection. Tout reste <strong data-i18n="sur_cette_machine">sur cette machine</strong>.</p>
+        <p class="hint" data-i18n="identite_toujours_masquee_resume">Toujours masquées, sans dépendre de la détection. Tout reste sur cette machine.</p>
         <!-- CE QUI EST DÉJÀ ACQUIS, dit avant ce qui manque.
              L'effet de progrès doté (Nunes & Drèze) : une tâche présentée comme
              déjà entamée est bien plus souvent terminée qu'une tâche à zéro. La

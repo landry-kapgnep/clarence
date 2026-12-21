@@ -114,10 +114,10 @@
     "message": "Preparing…"
   },
   "extDescription": {
-    "message": "Anonymises sensitive data before you paste it into ChatGPT, Claude or Gemini. Everything stays in your browser."
+    "message": "Anonymize sensitive data (PII) in text & files locally before pasting into ChatGPT, Claude, or Gemini. 100% offline, no servers."
   },
   "extName": {
-    "message": "Clarence - local anonymiser"
+    "message": "Clarence – Local Privacy & Data Anonymizer for ChatGPT, Claude, Gemini"
   },
   "fermer": {
     "message": "Close"
@@ -180,7 +180,7 @@
     "message": "PDF rebuilt from blank pages, images kept. Approximate visual fidelity."
   },
   "personnaliser_le_masquage": {
-    "message": "Customise masking"
+    "message": "Masking rules"
   },
   "plus_tard": {
     "message": "Later"
@@ -230,9 +230,6 @@
   "supprimer_ce_profil": {
     "message": "Delete this profile"
   },
-  "sur_cette_machine": {
-    "message": "on this machine"
-  },
   "texte": {
     "message": "Text"
   },
@@ -244,9 +241,6 @@
   },
   "ton_identite": {
     "message": "Your identity"
-  },
-  "toujours_masquees": {
-    "message": "Always masked"
   },
   "toujours_masquer": {
     "message": "Always mask"
@@ -343,7 +337,7 @@
     "message": "Dismiss this suggestion"
   },
   "format_cv": {
-    "message": "résumé"
+    "message": "CV"
   },
   "format_administratif": {
     "message": "official document"
@@ -359,9 +353,6 @@
   },
   "mode_fichier": {
     "message": "File mode"
-  },
-  "choisir_un_fichier": {
-    "message": "Choose a file"
   },
   "telecharger": {
     "message": "Download"
@@ -380,6 +371,9 @@
   },
   "exemple_texte_a_coller": {
     "message": "Hi, I’m Sarah Whitfield (sarah.whitfield@example.com), could you review this contract?"
+  },
+  "exemple_outils_a_ne_pas_masquer": {
+    "message": "ChatGPT, MT, OpenAI"
   },
   "relis_avant_de_coller": {
     "message": "Read it over before pasting: detection is not infallible."
@@ -413,22 +407,22 @@
     }
   },
   "retirer": {
-    "message": "remove"
+    "message": "Remove"
   },
   "garder": {
-    "message": "keep"
+    "message": "Keep"
   },
   "placeholder": {
-    "message": "masked"
+    "message": "Masked"
   },
   "valeur": {
-    "message": "value"
+    "message": "Value"
   },
   "fois": {
-    "message": "times"
+    "message": "Times"
   },
   "profil": {
-    "message": "profile"
+    "message": "Profile"
   },
   "valider": {
     "message": "Confirm"
@@ -464,5 +458,81 @@
   },
   "profil_tous_les_documents": {
     "message": "Profile: for all documents"
-  }
+  },
+  "defaultTitle": { "message": "Clarence — prepare text" },
+  "openClarence": { "message": "Open Clarence" },
+  "identite_toujours_masquee_resume": { "message": "Your details stay masked even if detection misses them. Everything stays on this device." },
+  "type_personnalise": { "message": "Custom" },
+  "apercu_un_terme": { "message": "$1 term:" },
+  "apercu_plusieurs_termes": { "message": "$1 terms:" },
+  "element_masque_singulier": { "message": "1 item masked." },
+  "elements_masques_pluriel": { "message": "$1 items masked." },
+  "infobulle_detection": { "message": "$1, click to remove" },
+  "erreur_texte_trop_long": { "message": "Text is too long ($1 characters; maximum $2). Shorten it." },
+  "erreur_analyse": { "message": "Analysis failed. Nothing was masked; do not paste this text. See the console for details." },
+  "erreur_analyser_avant_selection": { "message": "Run the analysis first, then select the passage." },
+  "erreur_selectionner_texte": { "message": "Select a passage in the text box first." },
+  "erreur_passage_deja_masque": { "message": "This passage is already masked." },
+  "alerte_moteur_secours": { "message": "Fallback detection is active: the main engine could not start. Names without surrounding text (such as CV headings or table cells) may be missed. Review the result carefully." },
+  "alerte_detection_indisponible": { "message": "Name detection is unavailable: only structured data (emails, IBANs, phone numbers…) was found. Review the result carefully before pasting." },
+  "erreur_aucune_correspondance": { "message": "No matches are stored in memory. Analyse some text first." },
+  "placeholder_restitue_singulier": { "message": "1 item restored." },
+  "placeholders_restitues_pluriel": { "message": "$1 items restored." },
+  "erreur_aucun_placeholder_connu": { "message": "No known items to restore in this text (the map is from the most recent anonymisation)." },
+  "progression_chargement_modele": { "message": "Model… $1%" },
+  "progression_chargement_compression": { "message": "Compression model… $1%" },
+  "options_modifiees_relancer": { "message": "Options changed. Run the process again." },
+  "options_modifiees_relancer_anonymisation": { "message": "Options changed. Run anonymisation again." },
+  "unite_octet": { "message": "B" },
+  "unite_kilo_octet": { "message": "KB" },
+  "unite_mega_octet": { "message": "MB" },
+  "erreur_fichier_trop_lourd": { "message": "File is too large ($1; maximum $2)." },
+  "unite_secondes": { "message": "s" },
+  "unite_minutes": { "message": "min" },
+  "resultat_fichier_valeurs_masquees": { "message": "$1 values masked; metadata cleaned." },
+  "duree_traitement": { "message": "Processed in $1." },
+  "compression_indisponible": { "message": "Compression unavailable." },
+  "reduction_tokens_resume": { "message": "≈ $1 → $2 tokens (−$3%)." },
+  "suffixe_nettoye": { "message": "-cleaned" },
+  "suffixe_anonymise": { "message": "-anonymised" },
+  "image_metadonnees_nettoyees": { "message": "Image: metadata (EXIF/GPS/device) removed. Image content is unchanged." },
+  "image_metadonnees_resume": { "message": "Metadata removed (EXIF, GPS, device). Processed in $1." },
+  "etat_reecriture_fichier": { "message": "Rewriting file…" },
+  "erreur_fichier_non_anonymise": { "message": "Failed: file was not anonymised. See the console for details." },
+  "etat_envoi_dans_page": { "message": "Sending to the page…" },
+  "fichier_transmis_a_page": { "message": "File sent to the page. Check that it appears before submitting." },
+  "erreur_champ_fichier_introuvable": { "message": "No file input found on the page. Open the site's attach-file menu first, or use Download." },
+  "valeur_n_est_plus_masquee": { "message": "“$1” is no longer masked." },
+  "valeur_de_nouveau_masquee": { "message": "“$1” is masked again." },
+  "erreur_mise_a_jour_fichier": { "message": "Could not update the file. See the console for details." },
+  "profil_personnalise": { "message": "Custom" },
+  "profil_sans_nom": { "message": "Unnamed profile" },
+  "profil_cv": { "message": "CV" },
+  "profil_bancaire": { "message": "Bank statement" },
+  "identite_champ_prenom": { "message": "First name(s)" },
+  "identite_champ_nom": { "message": "Family name(s)" },
+  "identite_champ_emails": { "message": "Email addresses" },
+  "identite_champ_telephones": { "message": "Phone numbers" },
+  "identite_champ_adresse": { "message": "Postal address" },
+  "identite_champ_ville": { "message": "City" },
+  "identite_champ_date_naissance": { "message": "Date of birth" },
+  "identite_champ_employeurs": { "message": "Employer(s), company(ies)" },
+  "identite_champ_ecoles": { "message": "School(s), university(ies)" },
+  "identite_champ_pseudos": { "message": "Usernames, handles (GitHub, LinkedIn…)" },
+  "identite_champ_autres": { "message": "Other terms to always mask" },
+  "identite_un_terme_par_ligne": { "message": "One term per line" },
+  "poids_leger": { "message": "Light" },
+  "poids_moyen": { "message": "Medium" },
+  "poids_lourd": { "message": "Heavy" },
+  "poids_tres_lourd": { "message": "Very heavy" },
+  "aide_poids_image": { "message": "An image has no text to analyse; only its metadata is removed." },
+  "aide_poids_pages": { "message": "Estimated from the page count. Text volume matters more than file size." },
+  "aide_poids_texte": { "message": "Estimated from the amount of text to analyse." },
+  "aide_poids_taille": { "message": "Estimated from file size; approximate for this format, whose text is compressed." },
+  "langue": { "message": "Language" },
+  "texte_conserve": { "message": "Text retained" },
+  "content_button_title": { "message": "Clarence — anonymise your data" },
+  "content_button_close_title": { "message": "Close Clarence" },
+  "defiler_vers_le_haut": { "message": "Scroll up" },
+  "defiler_vers_le_bas": { "message": "Scroll down" }
 }

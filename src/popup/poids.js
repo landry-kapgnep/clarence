@@ -10,11 +10,16 @@
 // se traite en quelques secondes, un PDF de 430 Ko et 75 pages de prose en
 // prend 45. La taille se trompe dans les deux sens, on ne s'y rabat qu'à défaut.
 
+import { msg } from './i18n.js';
+
+const texteUI = (cle, francais) =>
+  typeof chrome !== 'undefined' && chrome.i18n?.getMessage ? msg(cle) : francais;
+
 export const NIVEAUX = {
-  leger:     { libelle: 'Léger',      classe: 'poids-leger' },
-  moyen:     { libelle: 'Moyen',      classe: 'poids-moyen' },
-  lourd:     { libelle: 'Lourd',      classe: 'poids-lourd' },
-  tresLourd: { libelle: 'Très lourd', classe: 'poids-tres-lourd' }
+  leger:     { libelle: texteUI('poids_leger', 'Léger'),      classe: 'poids-leger' },
+  moyen:     { libelle: texteUI('poids_moyen', 'Moyen'),      classe: 'poids-moyen' },
+  lourd:     { libelle: texteUI('poids_lourd', 'Lourd'),      classe: 'poids-lourd' },
+  tresLourd: { libelle: texteUI('poids_tres_lourd', 'Très lourd'), classe: 'poids-tres-lourd' }
 };
 
 // Seuils en pages, calés sur des mesures réelles et non au jugé :
@@ -48,7 +53,6 @@ function classer(valeur, seuils) {
   for (const [max, cle] of seuils) if (valeur <= max) return cle;
   return 'tresLourd';
 }
-
 // Une image n'a jamais de texte à analyser : seules ses métadonnées sont
 // retirées, quelle que soit sa taille. Toujours « Léger », et c'est exact.
 const SANS_TEXTE = new Set(['jpg', 'jpeg', 'png', 'webp']);
@@ -77,12 +81,12 @@ export function poidsDeTraitement({ ext, taille = 0, pages = null, caracteres = 
 export function expliquerPoids(poids) {
   switch (poids.base) {
     case 'image':
-      return 'Une image n’a pas de texte à analyser : seules les métadonnées sont retirées.';
+      return texteUI('aide_poids_image', 'Une image n’a pas de texte à analyser : seules ses métadonnées sont retirées.');
     case 'pages':
-      return 'Estimé d’après le nombre de pages. Ce qui compte est la quantité de texte, pas le poids du fichier.';
+      return texteUI('aide_poids_pages', 'Estimé d’après le nombre de pages. Ce qui compte est la quantité de texte, pas le poids du fichier.');
     case 'caracteres':
-      return 'Estimé d’après la quantité de texte à analyser.';
+      return texteUI('aide_poids_texte', 'Estimé d’après la quantité de texte à analyser.');
     default:
-      return 'Estimé d’après la taille du fichier — approximatif pour ce format, dont le texte est compressé.';
+      return texteUI('aide_poids_taille', 'Estimé d’après la taille du fichier — approximatif pour ce format, dont le texte est compressé.');
   }
 }

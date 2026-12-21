@@ -8,20 +8,36 @@
 
 import { HONORIFICS } from './honorifics.js';
 
-const TYPE_LABELS = {
-  PER: 'PERSONNE', ORG: 'ENTREPRISE', LOC: 'LIEU', MISC: 'DIVERS',
-  EMAIL: 'EMAIL', TELEPHONE: 'TELEPHONE', IBAN: 'IBAN',
-  CARTE_BANCAIRE: 'CARTE', NIR: 'NIR', SIRET_SIREN: 'SIRET',
-  CODE_POSTAL_VILLE: 'CODE_POSTAL', MONTANT: 'MONTANT',
-  ADRESSE: 'ADRESSE', DATE_NAISSANCE: 'DATE_NAISSANCE', REFERENCE: 'REFERENCE',
-  IP: 'IP', MAC: 'MAC', BIC: 'BIC', PSEUDO: 'PSEUDO',
-  DATE: 'DATE', ID_NATIONAL: 'ID_NATIONAL',
-  // Apportés par le NER zero-shot (gliner.js), hors de portée des catégories
-  // figées du modèle BERT. SANTE et NATIONALITE sont des données sensibles au
-  // sens RGPD (art. 9), d'où leur masquage par défaut.
-  POSTE: 'POSTE', NATIONALITE: 'NATIONALITE',
-  ETABLISSEMENT: 'ETABLISSEMENT', SANTE: 'SANTE'
+const TYPE_LABELS_BY_LOCALE = {
+  fr: {
+    PER: 'PERSONNE', ORG: 'ENTREPRISE', LOC: 'LIEU', MISC: 'DIVERS',
+    EMAIL: 'EMAIL', TELEPHONE: 'TELEPHONE', IBAN: 'IBAN',
+    CARTE_BANCAIRE: 'CARTE', NIR: 'NIR', SIRET_SIREN: 'SIRET',
+    CODE_POSTAL_VILLE: 'CODE_POSTAL', MONTANT: 'MONTANT',
+    ADRESSE: 'ADRESSE', DATE_NAISSANCE: 'DATE_NAISSANCE', REFERENCE: 'REFERENCE',
+    IP: 'IP', MAC: 'MAC', BIC: 'BIC', PSEUDO: 'PSEUDO',
+    DATE: 'DATE', ID_NATIONAL: 'ID_NATIONAL',
+    // Apportés par le NER zero-shot (gliner.js), hors de portée des catégories
+    // figées du modèle BERT. SANTE et NATIONALITE sont des données sensibles au
+    // sens RGPD (art. 9), d'où leur masquage par défaut.
+    POSTE: 'POSTE', NATIONALITE: 'NATIONALITE',
+    ETABLISSEMENT: 'ETABLISSEMENT', SANTE: 'SANTE'
+  },
+  en: {
+    PER: 'PERSON', ORG: 'COMPANY', LOC: 'LOCATION', MISC: 'OTHER',
+    EMAIL: 'EMAIL', TELEPHONE: 'PHONE', IBAN: 'IBAN',
+    CARTE_BANCAIRE: 'CARD', NIR: 'NIR', SIRET_SIREN: 'SIRET',
+    CODE_POSTAL_VILLE: 'POSTCODE', MONTANT: 'AMOUNT',
+    ADRESSE: 'ADDRESS', DATE_NAISSANCE: 'BIRTH_DATE', REFERENCE: 'REFERENCE',
+    IP: 'IP', MAC: 'MAC', BIC: 'BIC', PSEUDO: 'HANDLE',
+    DATE: 'DATE', ID_NATIONAL: 'NATIONAL_ID',
+    POSTE: 'JOB_TITLE', NATIONALITE: 'NATIONALITY',
+    ETABLISSEMENT: 'SCHOOL', SANTE: 'HEALTH'
+  }
 };
+
+const labelsPourLocale = (locale) =>
+  (locale && String(locale).toLowerCase().startsWith('en') ? TYPE_LABELS_BY_LOCALE.en : TYPE_LABELS_BY_LOCALE.fr);
 
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -41,7 +57,9 @@ const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Le motif est construit à partir de type_labels, jamais recopié : ajouter un
 // type sans mettre le motif à jour rouvrirait le trou en silence.
 const MOTIF_PLACEHOLDER = new RegExp(
-  '^\\[?(?:' + [...new Set(Object.values(TYPE_LABELS))].join('|') + ')_\\d+\\]?$');
+  '^\\[?(?:' + [...new Set(
+    Object.values(TYPE_LABELS_BY_LOCALE).flatMap(m => Object.values(m))
+  )].join('|') + ')_\\d+\\]?$');
 
 // Les crochets sont OPTIONNELS : le recalage sur les frontières de mot
 // (snapToWordBoundaries) les retire souvent, si bien que le candidat arrive
@@ -66,6 +84,7 @@ function compterOccurrences(texte, aiguille) {
 
 export function maskText(text, entities, opts = {}) {
   const pseudonymize = opts.pseudonymize || null;
+  const typeLabels = labelsPourLocale(opts.locale);
   const byValue = new Map();
   const counters = new Map();
   const mapping = [];
@@ -74,7 +93,7 @@ export function maskText(text, entities, opts = {}) {
   let out = '';
   let cursor = 0;
   for (const e of entities) {
-    const label = TYPE_LABELS[e.type] || e.type;
+    const label = typeLabels[e.type] || e.type;
     const key = label + ' ' + e.value;
     let ph = byValue.get(key);
     if (!ph) {

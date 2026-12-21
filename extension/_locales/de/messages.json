@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Clarence – Lokaler Anonymisierer für ChatGPT, Claude und Gemini"
+  },
+  "extDescription": {
+    "message": "Anonymisieren Sie sensible Daten in Text und Dateien lokal vor dem Einfügen in ChatGPT, Claude oder Gemini. 100 % offline."
+  }
+}

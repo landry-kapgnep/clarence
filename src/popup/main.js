@@ -50,8 +50,20 @@ const TYPE_DISPLAY = {
   // paie que ce qu'on demande.
   POSTE: msg('type_poste'), NATIONALITE: msg('type_nationalite'),
   ETABLISSEMENT: msg('type_etablissement'), SANTE: msg('type_sante'),
-  MISC: msg('type_divers'), PERSONNALISE: 'Perso'
+  MISC: msg('type_divers'), PERSONNALISE: msg('type_personnalise')
 };
+const profileMessageKeys = new Map([
+  ['Vierge', 'profil_vierge'], ['Développeur / Tech', 'profil_dev'],
+  ['Administratif', 'profil_admin'], ['École / Études', 'profil_ecole'],
+  ['Rédaction / Recherche', 'profil_redaction'], ['CV / Résumé', 'profil_cv'],
+  ['Relevé bancaire', 'profil_bancaire'], ['Sans nom', 'profil_sans_nom']
+]);
+const nomProfilAffiche = nom => {
+  const cle = profileMessageKeys.get(nom);
+  return cle ? msg(cle) : nom;
+};
+const nombreLocalise = (n, options) =>
+  new Intl.NumberFormat(document.documentElement.lang || 'fr', options).format(n);
 // Découpage tabulation ou saut de ligne, espaces retirés - voir
 // src/popup/termes.js pour le choix des séparateurs et ce qu'on en exclut.
 const parseLines = parseTermes;
@@ -80,7 +92,7 @@ function rendreApercuTermes() {
     if (!champ || !apercu) continue;
     const termes = parseTermes(champ.value);
     apercu.textContent = termes.length
-      ? `${termes.length} terme${termes.length > 1 ? 's' : ''} : ${termes.join(' · ')}`
+      ? `${msg(termes.length === 1 ? 'apercu_un_terme' : 'apercu_plusieurs_termes', [nombreLocalise(termes.length)])} ${termes.join(' · ')}`
       : '';
   }
 }
@@ -96,9 +108,13 @@ let nerLoading = false;
 // vit, jamais persistée.
 const pseudoSeed = Math.random().toString(36).slice(2);
 
+const uiLocale = () => (document.documentElement.lang === 'en' ? 'en' : 'fr');
+
 function maskOptions() {
-  if (!$('realisticToggle')?.checked) return {};
+  const locale = uiLocale();
+  if (!$('realisticToggle')?.checked) return { locale };
   return {
+    locale,
     pseudonymize: createPseudonymizer({
       seed: pseudoSeed,
       // anti-collision : jamais un pseudo déjà présent dans le texte réel
@@ -192,7 +208,7 @@ function annotateHTML(text, entities) {
   let cursor = 0;
   for (const e of entities) {
     html += esc(text.slice(cursor, e.start));
-    html += `<mark class="src-${e.source}" data-key="${keyOf(e)}" title="${e.type}, clic pour retirer">${esc(e.value)}</mark>`;
+    html += `<mark class="src-${e.source}" data-key="${keyOf(e)}" title="${esc(msg('infobulle_detection', [TYPE_DISPLAY[e.type] || e.type]))}">${esc(e.value)}</mark>`;
     cursor = e.end;
   }
   html += esc(text.slice(cursor));
@@ -296,7 +312,9 @@ function tableCorrections(mapping) {
   for (const m of nouvelles) ordreLignes.set(m.value, ordreLignes.size);
   const triees = [...toutes].sort(
     (a, b) => ordreLignes.get(a.value) - ordreLignes.get(b.value));
-  return `<table><thead><tr>
+  return `<table><thead>
+    <tr class="map-scroll-head"><th colspan="5"><button type="button" class="scroll-arrow scroll-arrow--up" aria-label="${msg('defiler_vers_le_haut')}" title="${msg('defiler_vers_le_haut')}" hidden><span aria-hidden="true">▲</span></button></th></tr>
+    <tr>
       <th scope="col">${msg('placeholder')}</th>
       <th scope="col">${msg('valeur')}</th>
       <th scope="col" class="map-occ"><span class="visuellement-cache">${msg('fois')}</span></th>
@@ -336,6 +354,41 @@ function tableCorrections(mapping) {
           ` title="${msg('infobulle_au_profil')}">+</button>`) +
       `</td></tr>`
     ).join('')}</tbody></table>`;
+}
+
+// Les flèches remplacent la barre native des deux tables. Elles se masquent
+// au bord correspondant et toutes les deux disparaissent si la table tient.
+for (const [contenuId, cadreId, basId] of [
+  ['mappingWrap', 'mappingScroll', 'mappingScrollDown'],
+  ['fileMappingWrap', 'fileMappingScroll', 'fileMappingScrollDown']
+]) {
+  const contenu = $(contenuId);
+  const cadre = $(cadreId);
+  const bas = $(basId);
+  const actualiser = () => {
+    const maximum = contenu.scrollHeight - contenu.clientHeight;
+    const reserve = cadre.classList.contains('is-scrollable') ? 28 : 0;
+    const defilable = maximum - reserve > 1;
+    cadre.classList.toggle('is-scrollable', defilable);
+    const haut = contenu.querySelector('.scroll-arrow--up');
+    if (haut) haut.hidden = !defilable || contenu.scrollTop <= 1;
+    bas.hidden = !defilable || contenu.scrollTop >= maximum - 1;
+  };
+  const actualiserApresMiseEnPage = () => requestAnimationFrame(actualiser);
+  contenu.addEventListener('scroll', actualiser, { passive: true });
+  contenu.addEventListener('click', ev => {
+    if (!ev.target.closest('.scroll-arrow--up')) return;
+    contenu.scrollBy({
+      top: -Math.max(64, contenu.clientHeight * 0.8), behavior: 'smooth'
+    });
+  });
+  bas.addEventListener('click', () => contenu.scrollBy({
+    top: Math.max(64, contenu.clientHeight * 0.8), behavior: 'smooth'
+  }));
+  new MutationObserver(actualiserApresMiseEnPage)
+    .observe(contenu, { childList: true, subtree: true, characterData: true });
+  new ResizeObserver(actualiserApresMiseEnPage).observe(contenu);
+  actualiserApresMiseEnPage();
 }
 
 // Retour visuel apres un clic : le bouton devient une coche verte et se
@@ -394,7 +447,7 @@ function render() {
   $('mappingWrap').innerHTML = tableCorrections(mapping);
 
   $('status').textContent = entities.length
-    ? `${entities.length} élément(s) masqué(s).`
+    ? msg(entities.length === 1 ? 'element_masque_singulier' : 'elements_masques_pluriel', [nombreLocalise(entities.length)])
     : msg('rien_detecte');
   $('status').className = 'status';
 
@@ -444,7 +497,7 @@ function createNerWorker() {
     const msg = ev.data || {};
     if (msg.type === 'progress' && msg.total) {
       const pct = Math.round((msg.loaded / msg.total) * 100);
-      setStatus(`Modèle… ${pct} %`);
+      setStatus(msg('progression_chargement_modele', [nombreLocalise(pct)]));
       // Le premier vrai temps d'attente, c'est ce téléchargement (~180 Mo) :
       // la barre du mode actif le montre aussi.
       const ratio = msg.loaded / msg.total;
@@ -612,7 +665,7 @@ async function ensureCompression() {
     const msg = ev.data || {};
     if (msg.type === 'progress' && msg.total) {
       const pct = Math.round((msg.loaded / msg.total) * 100);
-      fileSetStatus(`Modèle de compression… ${pct} %`);
+      fileSetStatus(msg('progression_chargement_compression', [nombreLocalise(pct)]));
       return;
     }
     if (msg.id == null) return;
@@ -721,7 +774,7 @@ async function analyze() {
   const text = $('input').value;
   if (!text.trim()) return;
   if (text.length > MAX_INPUT) {
-    setStatus(`Texte trop long (${text.length.toLocaleString('fr-FR')} caractères, max ${MAX_INPUT.toLocaleString('fr-FR')}). Découpe-le.`, 'error');
+    setStatus(msg('erreur_texte_trop_long', [nombreLocalise(text.length), nombreLocalise(MAX_INPUT)]), 'error');
     return;
   }
   // Un nouveau texte, ce sont d'autres détections : les décisions prises sur
@@ -764,7 +817,7 @@ async function analyze() {
     // qu'il croit analysé.
     console.error('[clarence]', err);
     $('results').hidden = true;
-    setStatus('Analyse échouée. Rien n’a été masqué, ne colle pas ce texte. Détail dans la console.', 'error');
+    setStatus(msg('erreur_analyse'), 'error');
   } finally {
     setProcessing(false);
     setTextProgress(null);
@@ -776,15 +829,15 @@ function maskSelection() {
   const ta = $('input');
   const s = ta.selectionStart, e = ta.selectionEnd;
   if (ta.value !== currentText) {
-    setStatus('Lance Analyser d’abord, puis sélectionne le passage.', 'error');
+    setStatus(msg('erreur_analyser_avant_selection'), 'error');
     return;
   }
   if (s === e) {
-    setStatus('Sélectionne d’abord un passage dans la zone de texte.', 'error');
+    setStatus(msg('erreur_selectionner_texte'), 'error');
     return;
   }
   if (manualEntities.some(m => m.start === s && m.end === e)) {
-    setStatus('Ce passage est déjà masqué.', 'error');
+    setStatus(msg('erreur_passage_deja_masque'), 'error');
     return;
   }
   manualEntities.push({
@@ -815,13 +868,11 @@ function setStatus(msg, cls = '') {
 const ENGINE_MESSAGES = {
   bert: {
     cls: 'fallback',
-    texte: 'Détection de secours active : le moteur principal n\'a pas pu démarrer. '
-         + 'Les noms isolés sans phrase autour (titre de CV, cellule de tableau) risquent d\'être manqués. Relis attentivement.'
+    texte: msg('alerte_moteur_secours')
   },
   none: {
     cls: 'none',
-    texte: 'Détection des noms INDISPONIBLE : seules les données structurées '
-         + '(emails, IBAN, téléphones…) ont été repérées. Relis attentivement avant de coller.'
+    texte: msg('alerte_detection_indisponible')
   }
 };
 
@@ -869,7 +920,7 @@ $('reinjectBtn').addEventListener('click', () => {
   if (!txt.trim()) return;
   const st = $('reinjectStatus');
   if (!lastMapping.length) {
-    st.textContent = 'Aucune correspondance en mémoire. Analyse un texte d’abord.';
+    st.textContent = msg('erreur_aucune_correspondance');
     st.className = 'status error';
     return;
   }
@@ -881,8 +932,8 @@ $('reinjectBtn').addEventListener('click', () => {
   $('reinjectedMoreBtn').hidden = !truncated;
   $('copyReinjectBtn').hidden = false;
   st.textContent = found
-    ? `${found} placeholder(s) restitué(s).`
-    : 'Aucun placeholder connu dans ce texte (la table correspond à la dernière anonymisation).';
+    ? msg(found === 1 ? 'placeholder_restitue_singulier' : 'placeholders_restitues_pluriel', [nombreLocalise(found)])
+    : msg('erreur_aucun_placeholder_connu');
   st.className = 'status ' + (found ? 'active' : 'error');
   refreshOverlayIfOpen();
 });
@@ -1011,7 +1062,7 @@ function invalidateFileResult() {
   // il a démarré avec les anciennes options. Le laisser finir livrerait un
   // fichier qui ne correspond pas aux cases affichées - exactement la
   // fausse confiance que cette fonction existe pour empêcher.
-  if (annulerRunFichier('Options modifiées. Relance de l’anonymisation.')) return;
+  if (annulerRunFichier(msg('options_modifiees_relancer_anonymisation'))) return;
   if (!fileOutBlob) return;
   fileOutBlob = null;
   compressionInfo = null;
@@ -1019,7 +1070,7 @@ function invalidateFileResult() {
   fileOutName = '';
   $('fileResults').hidden = true;
   $('dragCard').hidden = true;
-  fileSetStatus('Options modifiées. Relance.');
+  fileSetStatus(msg('options_modifiees_relancer'));
 }
 
 // Toutes les options qui changent la sortie invalident le résultat.
@@ -1085,9 +1136,9 @@ function afficherPoids(file, ext) {
 }
 
 function humanSize(bytes) {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} Ko`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
+  if (bytes < 1024) return `${nombreLocalise(bytes)} ${msg('unite_octet')}`;
+  if (bytes < 1024 * 1024) return `${nombreLocalise(bytes / 1024, { maximumFractionDigits: 0 })} ${msg('unite_kilo_octet')}`;
+  return `${nombreLocalise(bytes / (1024 * 1024), { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${msg('unite_mega_octet')}`;
 }
 
 function setChosenFile(file) {
@@ -1098,7 +1149,7 @@ function setChosenFile(file) {
     return;
   }
   if (file.size > MAX_FILE_BYTES) {
-    fileSetStatus(`Fichier trop lourd (${humanSize(file.size)}, max ${humanSize(MAX_FILE_BYTES)}).`, 'error');
+    fileSetStatus(msg('erreur_fichier_trop_lourd', [humanSize(file.size), humanSize(MAX_FILE_BYTES)]), 'error');
     return;
   }
   // Changer de fichier pendant un traitement l'annule. Le laisser courir n'a
@@ -1153,6 +1204,7 @@ function setChosenFile(file) {
   $('fileAnalyzeBtn').textContent = FILE_TYPES[ext].metadataOnly
     ? msg('nettoyer_les_metadonnees') : msg('anonymiser_le_fichier');
   $('fileResults').hidden = true;
+  $('fileProfileSuggest').hidden = true;
   fileSetStatus('');
 }
 
@@ -1160,9 +1212,11 @@ function setChosenFile(file) {
 // propres unités en interne, on ne les a pas encore ici - la vérification
 // anti-collision porte alors sur une chaîne vide (dégradé, pas cassé).
 function fileMaskOptions(units = []) {
-  if (!$('fileRealisticToggle')?.checked) return {};
+  const locale = uiLocale();
+  if (!$('fileRealisticToggle')?.checked) return { locale };
   const joined = units.map(u => u.text).join('\n');
   return {
+    locale,
     pseudonymize: createPseudonymizer({
       seed: pseudoSeed,
       avoid: v => joined.includes(v),
@@ -1266,10 +1320,8 @@ async function basculerGardeFichier(valeur, garder, infos) {
       mapping = m;
     }
 
-    showFileResults(mapping, r.kind.mime.startsWith('text/'));
-    fileSetStatus(garder
-      ? `« ${valeur} » n’est plus masqué.`
-      : `« ${valeur} » est de nouveau masqué.`);
+    showFileResults(mapping);
+    fileSetStatus(msg(garder ? 'valeur_n_est_plus_masquee' : 'valeur_de_nouveau_masquee', [valeur]));
   } catch (err) {
     console.error('[clarence]', err);
     // Le fichier précédent reste valide et téléchargeable : on ne le remplace
@@ -1281,7 +1333,7 @@ async function basculerGardeFichier(valeur, garder, infos) {
     champ.value = avant;
     if (garder) lignesGardees.delete(valeur); else lignesGardees.set(valeur, infos);
     rendreApercuTermes();
-    fileSetStatus('Mise à jour impossible. Détail en console.', 'error');
+    fileSetStatus(msg('erreur_mise_a_jour_fichier'), 'error');
   } finally {
     btn.disabled = false;
   }
@@ -1331,21 +1383,22 @@ function majSousOptions() {
 const majVisibiliteTaux = majSousOptions;
 
 // Affichage partagé du résultat fichier (chemin standard ET reconstruction PDF).
-// copyable : la sortie est-elle du texte copiable (md/csv) vs binaire (pdf/xlsx/docx).
 // « Est-ce plus lent qu'avant ? » n'avait aucune réponse possible : rien
 // n'affichait la durée, donc la question ne pouvait recevoir qu'une
 // impression. Format minimal, pensé pour l'ordre de grandeur réel (1 s à
 // quelques minutes), pas pour la précision.
 function formatDuree(ms) {
   const s = ms / 1000;
-  if (s < 10) return `${s.toFixed(1)} s`;
-  if (s < 60) return `${Math.round(s)} s`;
+  if (s < 10) return `${nombreLocalise(s, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${msg('unite_secondes')}`;
+  if (s < 60) return `${nombreLocalise(Math.round(s))} ${msg('unite_secondes')}`;
   const min = Math.floor(s / 60);
   const reste = Math.round(s % 60);
-  return reste ? `${min} min ${reste}` : `${min} min`;
+  return reste
+    ? `${nombreLocalise(min)} ${msg('unite_minutes')} ${nombreLocalise(reste)} ${msg('unite_secondes')}`
+    : `${nombreLocalise(min)} ${msg('unite_minutes')}`;
 }
 
-function showFileResults(mapping, copyable, duree) {
+function showFileResults(mapping, duree) {
   lastMapping = mapping;
   chrome.storage?.session?.set({ clarenceMapping: mapping }).catch(() => {});
   // Tri par fréquence, et ce n'est pas cosmétique.
@@ -1369,20 +1422,22 @@ function showFileResults(mapping, copyable, duree) {
   // duree : omise pour la régénération (basculerGardeFichier) - son propre
   // message (« … n'est plus masqué ») prime, et sa quasi-instantanéité n'est
   // pas ce que « durée de traitement » désigne pour l'utilisateur.
-  const suffixe = (duree ? ` ${duree}.` : '') +
-    (compressionEchouee ? ` ⚠ Compression indisponible : ${compressionEchouee}.` : '') +
-    (compressionInfo
-    // Ordre de grandeur, jamais un chiffre garanti (cadrage §10) : le vrai
-    // compte dépend du tokeniseur du modèle destinataire, qu'on ne connaît pas.
-    ? ` ≈ ${compressionInfo.avant} → ${compressionInfo.apres} tokens ` +
-      `(−${Math.round((1 - compressionInfo.apres / compressionInfo.avant) * 100)} %).`
-    : '');
-  $('fileSummary').textContent = (mapping.length
-    ? `${mapping.length} valeurs masquées, métadonnées nettoyées.`
-    : msg('aucune_donnee_sensible')) + suffixe;
+  const morceauxResume = [mapping.length
+    ? msg('resultat_fichier_valeurs_masquees', [nombreLocalise(mapping.length)])
+    : msg('aucune_donnee_sensible')];
+  if (duree) morceauxResume.push(msg('duree_traitement', [duree]));
+  if (compressionEchouee) morceauxResume.push(msg('compression_indisponible'));
+  if (compressionInfo) {
+    // Ordre de grandeur, jamais un chiffre garanti : le vrai compte dépend du
+    // tokeniseur du modèle destinataire, qu'on ne connaît pas.
+    const reduction = Math.round((1 - compressionInfo.apres / compressionInfo.avant) * 100);
+    morceauxResume.push(msg('reduction_tokens_resume', [
+      nombreLocalise(compressionInfo.avant), nombreLocalise(compressionInfo.apres), nombreLocalise(reduction)
+    ]));
+  }
+  $('fileSummary').textContent = morceauxResume.join(' ');
   $('fileSummary').className = 'status active';
   $('fileResults').hidden = false;
-  $('fileCopyBtn').hidden = !copyable;
   $('reinjectSection').hidden = false;
   $('dragCard').hidden = !document.body.classList.contains('panel-mode');
 }
@@ -1479,7 +1534,7 @@ function rendreEtapes() {
     const pct = document.createElement('span');
     pct.className = 'etape-pct';
     pct.setAttribute('aria-hidden', 'true');
-    pct.textContent = `${Math.round(Math.max(0, Math.min(1, e.ratio)) * 100)} %`;
+      pct.textContent = nombreLocalise(Math.max(0, Math.min(1, e.ratio)), { style: 'percent', maximumFractionDigits: 0 });
     libelle.append(nom, pct);
     const piste = document.createElement('div');
     piste.className = 'progress-track';
@@ -2010,6 +2065,7 @@ function annulerRunFichier(motif) {
 
 async function processFile() {
   if (!chosenFile) return;
+  $('fileProfileSuggest').hidden = true;
   // Une relance annule la précédente : deux runs concurrents sur le même modèle
   // sont plus lents que l'un des deux seul, et se marchent dessus.
   annulerRunFichier('');
@@ -2059,12 +2115,11 @@ async function processFile() {
       const cleaned = await adapter.stripMetadata(await source.arrayBuffer(), { mime: kind.mime });
       verifierAnnulation(signal);
       fileOutBlob = new Blob([cleaned], { type: kind.mime });
-      fileOutName = source.name.replace(/(\.[^.]+)$/, '-nettoye$1');
-      $('fileMappingWrap').innerHTML = '<p>Image : métadonnées (EXIF/GPS/appareil) retirées. Le contenu visuel n\'est pas modifié.</p>';
-      $('fileSummary').textContent = `Métadonnées retirées (EXIF, GPS, appareil). Traité en ${formatDuree(performance.now() - debut)}.`;
+      fileOutName = source.name.replace(/(\.[^.]+)$/, `${msg('suffixe_nettoye')}$1`);
+      $('fileMappingWrap').textContent = msg('image_metadonnees_nettoyees');
+      $('fileSummary').textContent = msg('image_metadonnees_resume', [formatDuree(performance.now() - debut)]);
       $('fileSummary').className = 'status active';
       $('fileResults').hidden = false;
-      $('fileCopyBtn').hidden = true; // une image n'a pas de texte à copier
       $('dragCard').hidden = !document.body.classList.contains('panel-mode');
       fileSetStatus('');
       return;
@@ -2121,7 +2176,7 @@ async function processFile() {
       fileOutBlob = new Blob([outBuf], { type: 'application/pdf' });
       fileOutName = source.name.replace(/(\.[^.]+)$/, '-anonymise$1');
       fileRegen = { mode: 'pdf', tampon, entites: entitesContextuelles, source, kind, ext };
-      showFileResults(mapping, false, formatDuree(performance.now() - debut));
+      showFileResults(mapping, formatDuree(performance.now() - debut));
       renderEngineBadge('fileEngineBadge');
       fileSetStatus('');
       return;
@@ -2210,7 +2265,7 @@ async function processFile() {
 
     // resultsById porte les deux formes : maskedText (CSV/XLSX) et entities (DOCX).
     const byId = new Map(results.map(r => [r.id, { maskedText: r.maskedText, entities: r.entities }]));
-    fileSetStatus('Réécriture du fichier…');
+    fileSetStatus(msg('etat_reecriture_fichier'));
     const masked = await adapter.applyMask(input, byId, { compresserUnite: crochetCompression() });
     const cleaned = await adapter.stripMetadata(masked);
     verifierAnnulation(signal);
@@ -2218,14 +2273,13 @@ async function processFile() {
     // outExt (PDF uniquement) : la sortie est un nouveau document (.md), pas
     // une réécriture - remplace l'extension entière, pas juste le nom.
     fileOutName = kind.outExt
-      ? source.name.replace(/\.[^.]+$/, '-anonymise' + kind.outExt)
-      : source.name.replace(/(\.[^.]+)$/, '-anonymise$1');
+      ? source.name.replace(/\.[^.]+$/, `${msg('suffixe_anonymise')}${kind.outExt}`)
+      : source.name.replace(/(\.[^.]+)$/, `${msg('suffixe_anonymise')}$1`);
 
     fileRegen = { mode: 'standard', input, units, intitules,
       entites: entitesContextuelles, adapter, source, kind, ext };
 
-    // Copier n'a de sens que pour une sortie texte (md/csv), pas binaire.
-    showFileResults(mapping, kind.mime.startsWith('text/'), formatDuree(performance.now() - debut));
+    showFileResults(mapping, formatDuree(performance.now() - debut));
 
     renderEngineBadge('fileEngineBadge');
     fileSetStatus('');
@@ -2243,7 +2297,7 @@ async function processFile() {
   compressionEchouee = null;
     $('fileResults').hidden = true;
     $('dragCard').hidden = true;
-    fileSetStatus('Échec : fichier non anonymisé. Détail en console.', 'error');
+    fileSetStatus(msg('erreur_fichier_non_anonymise'), 'error');
   } finally {
     // Seul le run courant rend l'UI à l'utilisateur. Sans cette garde, un run
     // abandonné réactivait le bouton et effaçait la barre pendant que le run
@@ -2295,7 +2349,6 @@ for (const btn of document.querySelectorAll('.mode-btn')) {
 }
 
 // --- Sélection de fichier (bouton + glisser-déposer)
-$('filePickBtn').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', ev => setChosenFile(ev.target.files[0]));
 // Aperçu des termes réellement lus - accroché ici, une fois `$` déclaré.
 for (const [idChamp] of APERCUS_TERMES) {
@@ -2363,8 +2416,8 @@ function demanderCategorie(bouton) {
   bulle.className = 'bulle-categorie';
   bulle.innerHTML =
     `<select class="mini-select" aria-label="${msg('infobulle_au_profil')}">` +
-    IDENTITY_FIELDS.map(([k, label]) =>
-      `<option value="${k}"${k === choisi ? ' selected' : ''}>${esc(label)}</option>`).join('') +
+    IDENTITY_FIELDS.map(([k, labelKey]) =>
+      `<option value="${k}"${k === choisi ? ' selected' : ''}>${esc(msg(labelKey))}</option>`).join('') +
     `</select>` +
     `<button type="button" class="bulle-ok" aria-label="${msg('valider')}"` +
     ` title="${msg('valider')}">\u2713</button>`;
@@ -2420,7 +2473,7 @@ $('fileResetBtn').addEventListener('click', () => {
   $('filePoids').hidden = true;
   $('fileOptions').hidden = true;
   $('fileResults').hidden = true;
-  $('fileCopyBtn').hidden = true;
+  $('fileProfileSuggest').hidden = true;
   $('dragCard').hidden = true;
   fileSetStatus('');
 });
@@ -2433,26 +2486,6 @@ for (const id of ['fileCompress', 'fileRealisticToggle', 'realisticToggle']) {
 majSousOptions();
 $('fileAnalyzeBtn').addEventListener('click', processFile);
 $('fileDownloadBtn').addEventListener('click', downloadFile);
-
-// Copier le texte de sortie (sorties texte uniquement - bouton caché sinon).
-// Voie fiable pour amener le contenu dans le LLM : coller, sans fichier.
-// Texte d'export - partagé par « Copier » ET « Télécharger ».
-//
-// La compression s'applique aux deux : n'avoir la version compressée qu'au
-// presse-papiers était incohérent, l'utilisateur qui télécharge veut le même
-// résultat. Ce qui reste lisible, c'est ce qu'on relit : la table de
-// correspondance liste chaque valeur masquée, et c'est elle la surface de
-// relecture pour un fichier - pas la prose.
-$('fileCopyBtn').addEventListener('click', async () => {
-  if (!fileOutBlob) return;
-  // Aucun calcul ici. Le blob porte déjà le texte compressé s'il y a lieu, et
-  // tout `await` long avant writeText ferait expirer l'activation utilisateur :
-  // l'écriture échouerait alors sans erreur, et le bouton ne copierait rien.
-  await navigator.clipboard.writeText(await fileOutBlob.text());
-  $('fileCopyStatus').textContent = msg('copie');
-  $('fileCopyStatus').className = 'status active';
-  setTimeout(() => { $('fileCopyStatus').textContent = ''; }, 4000);
-});
 
 // Livraison directe du fichier anonymisé dans la page hôte. Le glisser-déposer
 // natif cross-frame (iframe extension → JS propriétaire du site) s'est avéré
@@ -2467,7 +2500,7 @@ $('fileCopyBtn').addEventListener('click', async () => {
 $('dragCard').addEventListener('click', () => {
   if (!fileOutBlob) return;
   window.parent.postMessage({ clarenceDeliverFile: { blob: fileOutBlob, name: fileOutName } }, '*');
-  fileSetStatus('Envoi dans la page…');
+  fileSetStatus(msg('etat_envoi_dans_page'));
 });
 
 window.addEventListener('message', ev => {
@@ -2475,13 +2508,21 @@ window.addEventListener('message', ev => {
   if (!result) return;
   fileSetStatus(
     result.delivered
-      ? 'Fichier transmis à la page. Vérifie qu\'il apparaît bien avant d\'envoyer.'
-      : 'Aucun champ de fichier détecté sur la page. Ouvre d\'abord le menu « joindre » du site, ou utilise le téléchargement.',
+      ? msg('fichier_transmis_a_page')
+      : msg('erreur_champ_fichier_introuvable'),
     result.delivered ? 'active' : 'error'
   );
 });
 
 const dropzone = $('dropzone');
+dropzone.addEventListener('click', ev => {
+  if (ev.target !== $('fileInput')) $('fileInput').click();
+});
+dropzone.addEventListener('keydown', ev => {
+  if (ev.target !== dropzone || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+  ev.preventDefault();
+  $('fileInput').click();
+});
 for (const evName of ['dragenter', 'dragover']) {
   dropzone.addEventListener(evName, ev => { ev.preventDefault(); dropzone.classList.add('dragover'); });
 }
@@ -2543,13 +2584,15 @@ function montrerSuggestion({ prefixe, texte, entites }) {
   }
 
   $(prefixe + 'SuggestTxt').textContent = msg('suggestion_profil', [msg('format_' + type)]);
-  $(prefixe + 'SuggestApply').textContent = msg('appliquer_profil', [profil]);
+  $(prefixe + 'SuggestApply').textContent = prefixe === 'fileProfile'
+    ? msg('appliquer')
+    : msg('appliquer_profil', [nomProfilAffiche(profil)]);
   barre.hidden = false;
 
   $(prefixe + 'SuggestApply').onclick = () => {
     bar.selectionner(profil);
     barre.hidden = true;
-    setStatus(msg('profil_applique', [profil]), 'ok');
+    setStatus(msg('profil_applique', [nomProfilAffiche(profil)]), 'ok');
   };
   $(prefixe + 'SuggestDismiss').onclick = () => {
     suggestionsEcartees.add(type);
@@ -2652,8 +2695,8 @@ async function bindProfileBar(cfg) {
   // fermeture, et la barre est montée deux fois (texte et fichier) - il faut
   // donc pouvoir viser celle qu'on veut, pas « la » barre.
   const refill = selected => {
-    sel.innerHTML = '<option value="">(personnalisé)</option>' +
-      profiles.map(p => `<option${p.name === selected ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+    sel.innerHTML = `<option value="">${esc(msg('profil_personnalise'))}</option>` +
+      profiles.map(p => `<option value="${esc(p.name)}"${p.name === selected ? ' selected' : ''}>${esc(nomProfilAffiche(p.name))}</option>`).join('');
   };
   refill();
 
@@ -2692,7 +2735,7 @@ async function bindProfileBar(cfg) {
 
   $(cfg.deleteId)?.addEventListener('click', async () => {
     if (!sel.value) return;
-    if (!await demanderConfirmation(msg('supprimer_le_profil', [sel.value]), msg('supprimer'))) return;
+    if (!await demanderConfirmation(msg('supprimer_le_profil', [nomProfilAffiche(sel.value)]), msg('supprimer'))) return;
     profiles = await deleteProfile(sel.value);
     refill();
   });
@@ -2766,10 +2809,10 @@ function identityForceTerms() {
 function buildIdentityForm() {
   const wrap = $('identityFields');
   if (!wrap) return;
-  const champ = ([key, label]) => `
+  const champ = ([key, labelKey]) => `
     <div class="identity-field-${key}">
-      <label class="field-label" for="identity_${key}">${esc(label)}</label>
-      <textarea class="mini" id="identity_${key}" placeholder="Un terme par ligne"></textarea>
+      <label class="field-label" for="identity_${key}">${esc(msg(labelKey))}</label>
+      <textarea class="mini" id="identity_${key}" placeholder="${esc(msg('identite_un_terme_par_ligne'))}"></textarea>
     </div>`;
   const essentiels = IDENTITY_FIELDS.filter(([k]) => IDENTITY_ESSENTIELS.has(k));
   const reste = IDENTITY_FIELDS.filter(([k]) => !IDENTITY_ESSENTIELS.has(k));

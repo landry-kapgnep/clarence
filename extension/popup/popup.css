@@ -1,18 +1,9 @@
-/* Syne Mono - la police de l'identité visuelle, désormais RÉELLEMENT servie.
-   Elle était nommée dans --font-body depuis toujours, mais aucun @font-face ne
-   la chargeait : le fichier dormait dans fonts/ sans jamais être lu. Sur une
-   machine où elle est installée localement (celle du développeur) tout semblait
-   normal ; chez tout autre utilisateur l'interface retombait sur system-ui.
-   L'identité typographique ne fonctionnait donc que sur un seul poste.
-
-   font-display: swap - le texte s'affiche immédiatement dans la police de
-   repli, puis bascule. Sur une popup, un texte invisible le temps du
-   chargement serait pire que le mauvais rendu qu'on cherche à corriger.
-
-   Licence SIL Open Font (fonts/Syne_Mono/OFL.txt) : l'embarquer est autorisé. */
+/* Coolvetica est embarquée avec l'extension. Déclarer son format OpenType
+   permet au navigateur de choisir correctement cette police depuis le fichier
+   .otf. font-display: swap évite de masquer le texte pendant son chargement. */
 @font-face {
-  font-family: 'Syne Mono';
-  src: url('fonts/Syne_Mono/SyneMono-Regular.ttf') format('truetype');
+  font-family: 'Coolvetica';
+  src: url('fonts/coolvetica/Coolvetica\ Rg.otf') format('opentype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -35,7 +26,7 @@
   /* Sceau : la teinte du projet, + une version éclaircie lisible sur noir */
   --seal: #000105;
   --seal-lit: #8D93D6; /*8D93D6 93d68d*/
-  --moss: #8CA882;             /* détections modèle */
+  --moss: #7cb966;             /* détections modèle */
   --tan: #C2A06A;              /* masques manuels, actions expérimentales */
 
   --line: rgb(0, 0, 0);
@@ -48,9 +39,9 @@
      valait 14px, exactement --control-size : un titre de section avait la
      taille d'un libellé de bouton, et rien dans la typographie ne disait lequel
      gouvernait l'autre.
-     Les titres ne se distinguent donc plus par la TAILLE (ils sont plus petits
-     que le corps) mais par le TRAITEMENT - capitales, interlettrage, teinte.
-     C'est ce qui libère 14px pour ne plus vouloir dire que « contrôle ».
+     Les h2 ordinaires restent à 12px et se distinguent par leur teinte. Les
+     titres de section sur fond coloré reprennent les 14px du texte courant :
+     leur fond et leur couleur portent la hiérarchie sans espacement artificiel.
      Seule exception assumée : le « ? » de .info-tip reste à 9px. Un appel de
      note en exposant n'est pas du texte de lecture, il n'appartient pas à
      l'échelle - l'agrandir le rendrait visible, à l'inverse de son rôle. */
@@ -77,31 +68,15 @@
   --e-m: 16px;                 /* entre groupes */
   --e-l: 28px;                 /* entre sections */
 
-  /* LE ROUGE DE LA MARQUE, relevé sur le logo lui-même (#FF2700, identique
-     dans les cinq fichiers source, icône d'extension comprise) plutôt
-     qu'inventé - puis assombri de 6 %, à teinte constante.
-     Raison, mesurée : blanc sur #FF2700 donne 3,79:1. Assez pour une icône
-     (WCAG 1.4.11, seuil 3:1), pas pour le libellé « Vers la page » qui est du
-     texte de 14px (WCAG 1.4.3, seuil 4,5:1). #E62300 monte à 4,56:1 et reste
-     indiscernable du rouge du logo à l'œil. */
-  --rouge-marque: #E62300;
-
-  /* Débord du bandeau de livraison : il doit filer jusqu'aux bords du panneau,
-     donc annuler TOUS les rembourrages qui l'en séparent - .popup-shell (12px)
-     puis .wrap (16px). Une seule constante, sinon les trois valeurs divergent
-     au premier réglage de l'une d'elles. */
-  --debord-panneau: 28px;
-
   --control-weight: 400;
   --control-size: var(--t-corps);
   --control-bg: var(--paper);
   --control-fg: #0F1014;
   --control-border: var(--line);
-  --control-ghost-bg: rgba(237, 230, 211, 0.07);
-  --control-ghost-hover-bg: rgba(237, 230, 211, 0.12);
-  --control-hover-bg: rgba(237, 230, 211, 0.10);
+  --control-ghost-bg: var(--bg-field);
+  --control-ghost-hover-bg: var(--bg-raised);
 
-  --font-body: 'Syne Mono', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Coolvetica', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --fairy-size: min(220px, 44vw);
 
   /* Motif de coin réutilisable pour les surfaces de l’UI. */
@@ -188,12 +163,12 @@ body {
 .popup-shell::-webkit-scrollbar { width: 8px; }
 .popup-shell::-webkit-scrollbar-track { background: transparent; }
 .popup-shell::-webkit-scrollbar-thumb {
-  background: rgba(237, 230, 211, 0.24);
-  border-radius: 8px;
-  border: 0px solid transparent;
-  background-clip: padding-box;
+  background: #fff;
+  border-radius: 0 !important;
+  border: 0;
 }
-.popup-shell::-webkit-scrollbar-thumb:hover { background: rgba(237, 230, 211, 0.4); }
+.popup-shell { scrollbar-color: #fff transparent; }
+.popup-shell::-webkit-scrollbar-thumb:hover { background: #fff; }
 
 .wrap {
   padding: 16px;
@@ -272,6 +247,46 @@ h2, .section-titre {
   margin: var(--e-l) 0 var(--e-s);
 }
 .bloc > h2:first-child, .bloc > .section-titre:first-child { margin-top: 0; }
+.section-titre {
+  font-size: calc(var(--t-etiquette) + 1px);
+  text-transform: none;
+  letter-spacing: .02em;
+}
+.titre-fond {
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 8px;
+  margin-bottom: 0;
+  font-family: var(--font-body);
+  font-size: var(--control-size);
+  font-weight: var(--control-weight);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.titre-fond--detections {
+  background: var(--seal-lit);
+  color: var(--seal);
+}
+.titre-fond--propre {
+  background: var(--moss);
+  color: var(--seal);
+}
+.titre-fond--corrections {
+  background: var(--tan);
+  color: var(--seal);
+}
+.titre-fond--desanonymiser {
+  background: var(--paper-dim);
+  color: var(--seal);
+}
+#toggleReinjectBtn.titre-fond--desanonymiser {
+  background: var(--paper-dim);
+  color: var(--seal);
+}
+#toggleReinjectBtn.titre-fond--desanonymiser:hover:not(:disabled) {
+  background: var(--paper-dim);
+  filter: brightness(1.08);
+}
 
 /* Le chevron d'un dépliant est repris à la main : `display: flex` sur un
    <summary> supprime son ::marker natif, et il faut de toute façon la place
@@ -281,7 +296,7 @@ h2, .section-titre {
 .section-titre::before {
   content: "▸";
   margin-right: 7px;
-  font-size: var(--t-meta);
+  font-size: var(--control-size);
   line-height: 1;
 }
 details[open] > .section-titre::before { content: "▾"; }
@@ -309,6 +324,25 @@ details[open] > .section-titre::before { content: "▾"; }
   letter-spacing: 0.05em;
   color: var(--paper-dim);
   margin-bottom: var(--e-xs);
+}
+label:is([for="alwaysMask"], [for="docMask"], [for="fileAlwaysMask"])::before,
+label:is([for="alwaysKeep"], [for="docKeep"], [for="fileAlwaysKeep"])::before {
+  display: inline-block;
+  width: 1.15em;
+  margin-right: 3px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  vertical-align: -1px;
+}
+label:is([for="alwaysMask"], [for="docMask"], [for="fileAlwaysMask"])::before {
+  content: "✓";
+  color: var(--moss);
+}
+label:is([for="alwaysKeep"], [for="docKeep"], [for="fileAlwaysKeep"])::before {
+  content: "×";
+  color: #e53935;
 }
 
 /* TITRE DE GROUPE - un rang au-dessus de `.field-label`, en dessous de `h2`.
@@ -377,7 +411,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-primary {
   background: var(--paper);
-  color: var(--control-fg);
+  color: #140f12;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.04); }
@@ -419,19 +453,19 @@ mark {
   padding: 1px 3px;
   border-radius: 3px;
   cursor: pointer;
-  color: var(--paper);
+  color: var(--seal);
   transition: box-shadow .12s ease, background .12s ease;
 }
 mark.src-regex {
-  background: rgba(141, 147, 214, 0.20);
+  background: var(--seal-lit);
   box-shadow: inset 0 -1.5px 0 var(--seal-lit);
 }
 mark.src-ner {
-  background: rgba(140, 168, 130, 0.18);
+  background: var(--moss);
   box-shadow: inset 0 -1.5px 0 var(--moss);
 }
 mark.src-manuel {
-  background: rgba(194, 160, 106, 0.22);
+  background: var(--tan);
   box-shadow: inset 0 -1.5px 0 var(--tan);
 }
 mark:hover { outline: 1px solid var(--seal-lit); }
@@ -442,7 +476,7 @@ summary::marker { color: var(--seal-lit); }
 
 table { width: 100%; border-collapse: collapse; margin-top: 6px; }
 td { padding: 3px 4px; font-size: var(--t-etiquette); color: var(--paper-dim); }
-td.mono { font-family: var(--font-body); color: var(--seal-lit); }
+td.mono { font-family: var(--font-body); color: var(--paper-dim); }
 
 footer {
   margin-top: 6px;
@@ -458,6 +492,8 @@ footer {
 .cpbtn { width: 15px; height: auto; flex-shrink: 0; }
 /* Les pictos de bouton sont blancs ; sur un bouton clair il faut les inverser. */
 .btn-primary .dlbtn, .btn-primary .cpbtn { filter: invert(1); }
+
+#copyBtn { background: var(--seal); color: #fff; }
 
 /* ===== Mode panneau (iframe injectée dans les sites IA, ?panel=1) ===== */
 html.panel-mode { height: 100%; margin: 0; overflow: hidden; }
@@ -475,11 +511,11 @@ body.panel-mode {
 body.panel-mode::-webkit-scrollbar { width: 8px; }
 body.panel-mode::-webkit-scrollbar-track { background: transparent; }
 body.panel-mode::-webkit-scrollbar-thumb {
-  background: rgba(237, 230, 211, 0.24);
-  border-radius: 8px;
-  border: 0px solid transparent;
-  background-clip: padding-box;
+  background: #fff;
+  border-radius: 0 !important;
+  border: 0;
 }
+body.panel-mode { scrollbar-color: #fff transparent; }
 body.panel-mode .popup-shell {
   /* Chrome peint un canvas opaque derrière l'iframe : rien ne doit rester
      transparent. Le liseré se fond dans le noir de page. */
@@ -547,14 +583,17 @@ body.panel-mode .popup-shell {
 .overlay-body {
   padding: 14px;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #fff transparent;
   white-space: pre-wrap;
   word-wrap: break-word;
   font-family: var(--font-body);
   font-size: var(--control-size);
   line-height: 1.7;
 }
-.overlay-body::-webkit-scrollbar { display: none; }
+.overlay-body::-webkit-scrollbar { width: 6px; }
+.overlay-body::-webkit-scrollbar-track { background: transparent; }
+.overlay-body::-webkit-scrollbar-thumb { background: #fff; border-radius: 0 !important; }
 
 /* ===== Bascule Texte / Fichier ===== */
 .mode-switch {
@@ -563,7 +602,7 @@ body.panel-mode .popup-shell {
   margin-bottom: 12px;
   padding: 3px;
   border-radius: 10px;
-  background: rgba(237, 230, 211, 0.06);
+  background: var(--bg-field);
 }
 .mode-btn {
   flex: 1;
@@ -572,7 +611,7 @@ body.panel-mode .popup-shell {
   padding: 6px 10px;
   opacity: 0.55;
 }
-.mode-btn:hover:not(:disabled) { transform: none; background: rgba(237, 230, 211, 0.08); opacity: 0.8; }
+.mode-btn:hover:not(:disabled) { transform: none; background: var(--bg-raised); opacity: 0.8; }
 .mode-btn.active {
   background: var(--bg-raised);
   border-color: rgba(237, 230, 211, 0.16);
@@ -621,8 +660,10 @@ body.panel-mode .popup-shell {
   background: var(--bg-field);
   /*background-image: url("img/PrintGridTransparentW.png");*/
   background-size: 22px;
+  cursor: pointer;
   transition: border-color .18s ease, background-color .18s ease;
 }
+.dropzone:focus-visible { outline: 2px solid var(--seal-lit); outline-offset: 2px; }
 .dropzone.dragover { border-color: var(--seal-lit); background-color: var(--bg-raised); }
 .dropzone-main { margin: 0 0 6px; font-size: var(--control-size); color: var(--paper); }
 .dropzone .hint { margin: 0; }
@@ -638,12 +679,43 @@ body.panel-mode .popup-shell {
 }
 .link-btn:hover:not(:disabled) { transform: none; filter: brightness(1.15); }
 
-.file-chosen-line { margin: 12px 0 0; word-break: break-all; color: var(--paper); }
+.file-chosen-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 12px 0 0;
+  word-break: break-all;
+  color: var(--paper);
+}
 .file-name-pill { display: inline-flex; align-items: center; flex-wrap: wrap; font-size: var(--control-size); font-weight: 400; }
+#fileChosen .controls { gap: 0; margin-top: var(--e-s); }
+#fileChosen .controls > button { height: 34px; box-sizing: border-box; }
+#fileCancelBtn { color: #e53935; font-size: 20px; font-weight: 600; line-height: 1; padding-inline: 10px; }
+#fileEtapes {
+  display: flex;
+  flex: 1 1 180px;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: var(--e-s);
+}
+#fileEtapes:empty { display: none; }
+#fileEtapes .etape { flex: 1 1 100%; width: 100%; min-width: 0; }
+#fileEtapes .etape,
+#fileEtapes .etape-faite { margin-top: 0; }
+#fileSize {
+  padding: 2px 8px;
+  color: #fff;
+  background: #000;
+  font-size: var(--control-size);
+  line-height: 1.4;
+}
 .file-name-main {
   display: inline-block;
   padding: 2px 8px;
-  background: rgba(237, 230, 211, 0.06);
+  background: var(--bg-raised);
   color: #f7f7f2;
   line-height: 1.4;
 }
@@ -661,14 +733,7 @@ body.panel-mode .popup-shell {
 .file-name-ext--jpg { background: #f59e0b; }
 .file-name-ext--png { background: #ec4899; }
 
-/* Envoi direct dans la page (mode panneau).
-   PORTAIT UNE BORDURE EN TIRETS ET UNE TEINTE VERTE PROPRES - deux signaux
-   pour rien. Le tireté annonce un glisser-déposer alors que l'élément écoute
-   un `click` (son nom `dragCard` vient d'une version antérieure), et le vert
-   est déjà pris : c'est la teinte de « Économiser des tokens ». Un troisième
-   emploi de la même couleur la vide de son sens.
-   Il porte donc `.btn-ghost` et n'ajoute plus que sa flèche : c'est le même
-   geste que Copier - livrer le résultat - vers une destination différente. */
+/* Envoi direct dans la page : premier choix de livraison et action verte. */
 .drag-card {
   width: auto;
   display: inline-flex;
@@ -710,7 +775,9 @@ body.panel-mode .popup-shell {
 .profile-btn { padding: 5px 8px; font-size: var(--t-etiquette); }
 
 /* ===== Masquage personnalisé ===== */
-#customRules { margin-top: var(--e-l); }
+#customRules { margin-top: var(--e-s); }
+#fileCustomRules { width: 100%; margin: 0; }
+#fileCustomRules > .section-titre { min-height: 34px; margin: 0; padding: 4px 2px; }
 .custom-body { margin-top: 8px; }
 .type-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .type-chip {
@@ -958,8 +1025,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--paper); }
   color: var(--paper-dim);
   cursor: pointer;
 }
-#filePseudoLocaleLabel, #pseudoLocaleLabel { grid-column: 1; grid-row: 2; }
-#fileCompressTauxLabel { grid-column: 2; grid-row: 2; }
+#pseudoLocaleLabel { grid-column: 1; grid-row: 2; }
+#filePseudoLocaleLabel { grid-column: 1; grid-row: 2; }
+#fileCompressTauxLabel { grid-column: 2; grid-row: 2; align-self: start; }
 .option-sous .mini-select { flex: 1; min-width: 0; }
 
 /* CASE PORTANT UNE ICÔNE.
@@ -1014,14 +1082,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--paper); }
   line-height: 1.4;
 }
 .engine-badge.fallback {
-  color: var(--tan);
-  border-color: color-mix(in srgb, var(--tan) 45%, transparent);
-  background: color-mix(in srgb, var(--tan) 10%, transparent);
+  color: var(--seal);
+  border-color: var(--tan);
+  background: var(--tan);
 }
 .engine-badge.none {
-  color: var(--tan);
+  color: var(--seal);
   border-color: var(--tan);
-  background: color-mix(in srgb, var(--tan) 16%, transparent);
+  background: var(--tan);
   font-weight: 600;
 }
 
@@ -1100,7 +1168,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--paper); }
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: var(--t-etiquette);
+  font-size: var(--control-size);
   color: var(--paper-dim);
   margin-bottom: 4px;
 }
@@ -1121,13 +1189,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--paper); }
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  padding: 3px 9px;
-  font-size: var(--t-etiquette);
-  /* Teinte VERDÂTRE, dérivée du moss déjà utilisé pour les détections du
-     modèle - une étape franchie se lit du premier coup d'œil. Le fond des
-     contrôles (7 % d'alpha) était invisible sur la coquille. */
-  background: color-mix(in srgb, var(--moss) 22%, var(--bg-raised));
-  color: var(--paper);
+  padding: 0;
+  font-size: var(--control-size);
+  background: transparent;
+  color: var(--moss);
 }
 .etape-faite .coche { color: var(--moss); }
 
@@ -1166,9 +1231,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--paper); }
   font-size: var(--t-meta);
   line-height: 1.45;
   color: var(--paper);
-  background: rgba(23, 26, 34, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--bg-raised);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   /* `visibility` et non `display` : une règle display explicite écraserait
      l'attribut hidden si on l'utilisait ailleurs - piège déjà rencontré sur
@@ -1294,19 +1357,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--paper); }
 }
 .pseudo-locale select { font-size: var(--t-etiquette); padding: 2px 6px; }
 
-/* Indicateur de POIDS DE TRAITEMENT du fichier choisi.
-   Volontairement pas une estimation de temps : un temps annoncé est une
-   promesse qu'on ne peut pas tenir (machine, WebGPU, cache du modèle), et
-   l'utilisateur en voudrait à l'application. Un poids décrit le fichier - il
-   est vérifiable et ne peut pas être démenti.
-
-   STYLE ALIGNÉ SUR .file-name-ext, son voisin immédiat dans le markup, et non
-   sur .engine-badge : la première version (fond color-mix translucide, bordure
-   colorée, radius en pilule) reproduisait un réflexe de « pastille SaaS »
-   générique - repéré à l'œil comme hors DA. Ici : plat, opaque, sans bordure,
-   sans radius (de toute façon écrasé par la règle globale `border-radius: 0
-   !important`), texte sombre à fort contraste - la même famille que les
-   étiquettes d'extension juste à côté. */
+/* Indicateur de poids du fichier : la couleur garde sa fonction sémantique. */
 .poids-badge {
   display: inline-block;
   font-size: var(--control-size);
@@ -1315,19 +1366,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--paper); }
   color: var(--seal);
   vertical-align: middle;
   white-space: nowrap;
-  /* Aide au survol : le classement doit rester contestable, pas opaque. */
   cursor: help;
 }
-/* La couleur porte l'information même sans lire le mot - mais le mot est
-   TOUJOURS présent : la couleur seule exclurait les utilisateurs daltoniens.
-   Contraste mesuré dans le navigateur (texte --seal sur chaque fond) : 7,23 à
-   8,47 pour les trois premiers (AAA, seuil 7:1), 4,94 pour « très lourd »
-   (AA, seuil 4,5:1 - le rouge est plus saturé, la marge y est plus fine). */
 .poids-badge.poids-leger { background: var(--moss); }
 .poids-badge.poids-moyen { background: var(--seal-lit); }
 .poids-badge.poids-lourd { background: var(--tan); }
-/* Rouge repris de la note laissée en tête de fichier (« e53935 pour le rouge
-   plus pâle ») plutôt que d'en inventer un nouveau. */
 .poids-badge.poids-tres-lourd { background: #e53935; }
 
 /* Table de correspondance ACTIONNABLE (mode Fichier).
@@ -1348,13 +1391,13 @@ td.map-occ {
   font-size: var(--t-meta);
   padding: 2px 6px;
   line-height: 1.3;
-  background: var(--control-ghost-bg);
-  color: var(--paper-dim);
+  background: #34363e;
+  color: #fff;
   border: 0;
   cursor: pointer;
   white-space: nowrap;
 }
-.map-bascule:hover { background: var(--control-ghost-hover-bg); color: var(--paper); }
+.map-bascule:hover { background: #41434b; color: #fff; }
 
 /* Quatre colonnes de natures DIFFÉRENTES : trois doivent tenir leur contenu
    (placeholder, compte, bouton), une seule doit absorber le reste (la valeur).
@@ -1379,11 +1422,11 @@ td.map-occ {
   overflow-wrap: anywhere;
 }
 :is(#mappingWrap, #fileMappingWrap) thead th {
-  font-size: var(--t-meta);
+  font-size: var(--t-etiquette);
   font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--paper-dim);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--seal-lit);
   text-align: left;
   padding: 2px 0 4px;
   border-bottom: 1px solid var(--line-soft);
@@ -1443,30 +1486,86 @@ td.map-occ {
    de quelles valeurs sa question aura besoin (une chronologie a besoin des
    dates, un devoir d'histoire aussi). Le titre le dit dans ces termes-là :
    « Correspondances » décrivait la mécanique, pas l'enjeu. */
-.mapping-bloc { margin-top: var(--e-m); }
-/* « Corrections » n'est pas une section à part : elle appartient au résultat.
-   Elle porte donc `.groupe-titre` dans la page - rang 2, trait fin - au lieu
-   d'une classe à elle qui la faisait passer pour un pair de « Résultat ». */
+.mapping-bloc {
+  padding: 12px;
+  background: var(--bg-field);
+  color:#8D93D6
+}
 /* Plafond de hauteur : la popup est bornée à 600px par Chrome, et un document
    à 76 valeurs pousserait tout le reste hors de vue. La table défile chez
    elle. */
-/* Défilement plafonné, et STYLÉ comme celui de la coquille : une barre native
-   large, imbriquée dans une popup qui a déjà la sienne, fait bricolage.
-   `overflow-x: hidden` est explicite - sans lui, un dépassement horizontal
-   ferait apparaître une SECONDE barre, et deux barres dans un encart de
-   200 px de haut ne laissent plus voir le contenu. */
+/* Les flèches remplacent la barre native. Le défilement reste disponible à la
+   molette et au pavé tactile; l'excédent horizontal reste coupé. */
 #mappingWrap, #fileMappingWrap {
   max-height: 230px;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-width: none;
+}
+#mappingWrap::-webkit-scrollbar, #fileMappingWrap::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.mapping-scroll { display: flex; flex-direction: column; }
+.mapping-scroll.is-scrollable #mappingWrap,
+.mapping-scroll.is-scrollable #fileMappingWrap { max-height: 216px; }
+.mapping-scroll-footer {
+  display: flex;
+  flex: 0 0 0;
+  height: 0;
+  overflow: hidden;
+  justify-content: center;
+}
+.mapping-scroll.is-scrollable .mapping-scroll-footer {
+  flex-basis: 14px;
+  height: 14px;
+}
+:is(#mappingWrap, #fileMappingWrap) thead tr.map-scroll-head th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg-field);
+  font-size: 0;
+  line-height: 0;
+}
+.mapping-scroll.is-scrollable :is(#mappingWrap, #fileMappingWrap) thead tr.map-scroll-head th {
+  height: 14px;
+}
+.mapping-scroll.is-scrollable :is(#mappingWrap, #fileMappingWrap) thead tr:not(.map-scroll-head) th {
+  top: 14px;
+}
+.scroll-arrow {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 14px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--seal-lit);
+  cursor: pointer;
+}
+.map-scroll-head .scroll-arrow { margin: 0 auto; }
+.scroll-arrow span { font-size: 13px; line-height: 1; }
+.scroll-arrow::before, .scroll-arrow::after { content: none; }
+.scroll-arrow:hover:not(:disabled) {
+  color: #fff;
+  background: transparent;
+}
+.scroll-arrow:focus-visible { outline: 1px solid var(--seal-lit); outline-offset: 1px; }
+.scroll-arrow:active:not(:disabled) { transform: none; }
+.scroll-arrow:disabled { opacity: .35; cursor: default; }
+
+/* Les champs de désanonymisation gardent une barre visible, blanche et carrée. */
+#reinjectInput {
   scrollbar-width: thin;
-  scrollbar-color: rgba(237, 230, 211, 0.28) transparent;
+  scrollbar-color: #fff transparent;
 }
-#mappingWrap::-webkit-scrollbar, #fileMappingWrap::-webkit-scrollbar { width: 6px; }
-#mappingWrap::-webkit-scrollbar-track, #fileMappingWrap::-webkit-scrollbar-track { background: transparent; }
-#mappingWrap::-webkit-scrollbar-thumb, #fileMappingWrap::-webkit-scrollbar-thumb {
-  background: rgba(237, 230, 211, 0.24);
-}
+#reinjectInput::-webkit-scrollbar { display: block; width: 6px; border-radius: 0 !important; }
+#reinjectInput::-webkit-scrollbar-track { background: transparent; }
+#reinjectInput::-webkit-scrollbar-thumb { background: #fff; border-radius: 0 !important; border: 0; }
 
 /* ===================== DÉBORDEMENT HORIZONTAL - RÈGLES SYSTÈME =============
    La popup est large de 520px et `.popup-shell` COUPE ce qui dépasse
@@ -1512,7 +1611,7 @@ td.map-occ {
   padding: 7px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--bg-soft, rgba(127, 127, 127, .08));
+  background: var(--bg-raised);
   font-size: var(--t-etiquette);
 }
 .suggestion-txt { flex: 1 1 auto; min-width: 0; }
@@ -1622,7 +1721,7 @@ footer .avertissement span[aria-hidden] { color: var(--seal-lit); flex: 0 0 auto
   border: 0;
   border-radius: 6px;
   background: var(--control-ghost-bg);
-  color: var(--paper-dim);
+  color: #fff;
   cursor: pointer;
 }
 /* Etat « fait » : le clic a pris, le bouton se retire du jeu.
@@ -1641,7 +1740,7 @@ footer .avertissement span[aria-hidden] { color: var(--seal-lit); flex: 0 0 auto
   height: 18px;
   padding: 0;
   border: 0;
-  background: var(--control-ghost-bg);
+  background: #34363e;
   cursor: pointer;
   position: relative;
   display: inline-block;
@@ -1652,19 +1751,19 @@ footer .avertissement span[aria-hidden] { color: var(--seal-lit); flex: 0 0 auto
   position: absolute;
   top: 3px; left: 3px;
   width: 12px; height: 12px;
-  background: var(--paper-dim);
+  background: #fff;
   transition: transform .15s ease, background .15s ease;
 }
 .map-bascule[data-etat="gardee"] {
-  background: color-mix(in srgb, var(--moss) 34%, transparent);
+  background: var(--moss);
 }
 .map-bascule[data-etat="gardee"] .poignee {
   transform: translateX(16px);
-  background: var(--moss);
+  background: var(--seal);
 }
-.map-bascule:hover { background: var(--control-ghost-hover-bg); }
+.map-bascule:hover { background: #41434b; }
 .map-bascule[data-etat="gardee"]:hover {
-  background: color-mix(in srgb, var(--moss) 48%, transparent);
+  background: var(--moss);
 }
 
 /* BULLE DE CHOIX DE CATÉGORIE.
@@ -1698,14 +1797,14 @@ footer .avertissement span[aria-hidden] { color: var(--seal-lit); flex: 0 0 auto
   padding: 0;
   border: 0;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--moss) 30%, transparent);
-  color: var(--moss);
+  background: var(--moss);
+  color: var(--seal);
   cursor: pointer;
   font-size: var(--t-etiquette);
   line-height: 1;
 }
 .bulle-categorie .bulle-ok:hover {
-  background: color-mix(in srgb, var(--moss) 46%, transparent);
+  background: var(--moss);
 }
 
 /* La légende porte les deux positions, elle a donc besoin de sa largeur. */
@@ -1722,21 +1821,21 @@ footer .avertissement span[aria-hidden] { color: var(--seal-lit); flex: 0 0 auto
 tr.gardee td:first-child { text-decoration: line-through; opacity: 0.5; }
 
 .map-profil.fait {
-  background: color-mix(in srgb, var(--moss) 22%, transparent);
-  color: var(--moss);
+  background: var(--moss);
+  color: var(--seal);
   cursor: default;
   /* `button:disabled` pose 0.45 d'opacite. Un bouton grise dit « indisponible » ;
      ici il dit « c'est fait », ce qui doit rester parfaitement lisible. */
   opacity: 1;
 }
 .map-profil.fait:hover {
-  background: color-mix(in srgb, var(--moss) 22%, transparent);
-  color: var(--moss);
+  background: var(--moss);
+  color: var(--seal);
 }
 
 .map-profil:hover {
   background: var(--control-ghost-hover-bg);
-  color: var(--paper);
+  color: #fff;
 }
 .map-bascule:focus-visible, .map-profil:focus-visible {
   outline: 2px solid var(--seal-lit);
@@ -1790,14 +1889,8 @@ select option { background: var(--bg-raised); color: var(--paper); }
 .btn-primary.danger { background: var(--seal); color: var(--paper); }
 .btn-primary.danger:hover:not(:disabled) { filter: brightness(1.12); }
 
-/* LES TROIS ACTIONS DU RÉSULTAT ONT LA MÊME EMPREINTE.
-   Elles n'avaient ni la même hauteur ni la même nature : une icône seule dans
-   un bouton calibré pour du texte (l'image est CARRÉE, 200×200 - elle flottait
-   dans un rectangle), un bouton de texte, et une carte à bordure pointillée.
-   Trois formes pour trois gestes de même rang.
-   Leurs RÔLES restent distincts - plein pour l'action principale, discret pour
-   la secondaire, pointillé pour ce qui se glisse - mais leur géométrie ne l'est
-   plus : c'est la hiérarchie qui doit parler, pas l'accident de rembourrage. */
+/* Les actions de livraison partagent leur ligne et leur largeur, y compris
+   quand « Vers la page » n'est disponible qu'en mode panneau. */
 #fileResults > .controls > button,
 #fileResults > .controls > .drag-card {
   height: 34px;
@@ -1808,74 +1901,78 @@ select option { background: var(--bg-raised); color: var(--paper); }
   margin-top: 0;
   box-sizing: border-box;
 }
-#fileResults .dlbtn, #fileResults .cpbtn { width: 16px; }
+#fileResults .dlbtn { width: 16px; }
 
-/* ===== BANDEAU DE LIVRAISON =====
-   Les trois gestes qui SORTENT le document (télécharger, copier, envoyer dans
-   la page) sont la fin du parcours : ils forment un aplat uni d'un bord à
-   l'autre, à la hauteur exacte des boutons, dans le rouge de la marque.
-   Les boutons n'ont plus de forme propre - même couleur que le bandeau, aucune
-   bordure, aucune ombre : ce sont les pictogrammes blancs qui portent tout.
-   Aucun rembourrage vertical : la hauteur du bandeau EST celle des boutons. */
-/* Le bandeau EST la séparation : le filet de `.bloc` juste au-dessus ne
-   séparait rien qu'un aplat pleine largeur ne sépare déjà. On garde le blanc,
-   on retire le trait. */
+/* ===== BANDEAU DE LIVRAISON ===== */
 #fileResults { border-top: 0; padding-top: 0; margin-top: var(--e-l); }
+#fileDownloadBtn {
+  position: relative;
+  background: var(--control-ghost-bg);
+  color: var(--paper);
+  box-shadow: none;
+}
+#fileDownloadBtn > span { color: var(--paper); text-align: center; }
+#fileDownloadBtn .dlbtn {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+#fileDownloadBtn .dlbtn { filter: none; }
+#dragCard {
+  position: relative;
+  background: var(--moss);
+  color: var(--seal);
+}
+#dragCard:hover:not(:disabled) { background: var(--moss); filter: brightness(1.08); }
+#dragCard .drag-card-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+#dragCard > span[data-i18n="vers_la_page"] { text-align: center; }
 
 #fileResults > .controls {
-  background: var(--rouge-marque);
-  margin-left: calc(-1 * var(--debord-panneau));
-  margin-right: calc(-1 * var(--debord-panneau));
-  /* Aucun rembourrage : ce sont les BOUTONS qui vont d'un bord à l'autre, pas
-     seulement leur fond. Leur zone cliquable atteint donc le bord du panneau -
-     une cible bornée par le bord de l'écran est la plus facile à viser. */
-  padding: 0;
-  margin-top: var(--e-m);
-  /* Sans écart : deux aplats de même couleur qui se touchent ne montrent
-     aucune couture, et le survol révèle alors la vraie zone cliquable. */
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
   gap: 0;
+  margin-top: var(--e-m);
 }
-/* Chaque geste prend sa part de la largeur : le bandeau est une barre
-   d'actions, pas trois boutons posés à gauche. `flex: 1` les répartit à parts
-   égales quel qu'en soit le nombre - Copier et « Vers la page » n'apparaissent
-   pas dans tous les cas. */
+/* Les actions visibles partagent la ligne, même quand « Vers la page » est
+   disponible en mode panneau. */
 #fileResults > .controls > button,
 #fileResults > .controls > .drag-card {
   flex: 1 1 0;
+  width: auto;
   justify-content: center;
   min-width: 0;
-  background: transparent;
-  color: #fff;
-  border: 0;
-  box-shadow: none;
-  padding: 0 10px;
 }
-/* Un libellé trop long pour sa part se coupe plutôt que de pousser ses
-   voisins : les trois parts restent égales. */
 #fileResults > .controls > :is(button, .drag-card) > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* L'inversion des pictos ne vaut que sur un bouton CLAIR (.btn-primary) ; ici
-   le fond est sombre, ils redeviennent blancs - leur couleur d'origine. */
-#fileResults > .controls .dlbtn,
-#fileResults > .controls .cpbtn { filter: none; }
-/* Un aplat sans relief doit quand même répondre. On assombrit le bandeau
-   au lieu d'introduire une couleur : la zone cliquable se révèle, la teinte
-   reste unique. */
-#fileResults > .controls > button:hover:not(:disabled),
-#fileResults > .controls > .drag-card:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.16);
-  filter: none;
-  transform: none;
+#fileResults > .controls > #fileProfileSuggest {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
-#fileResults > .controls > button:focus-visible,
-#fileResults > .controls > .drag-card:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -3px;
-}
-/* « Copié ! » s'affiche SUR le bandeau : --paper-dim y serait illisible. */
+#fileProfileSuggest[hidden] { display: none !important; }
+#fileProfileSuggestTxt { display: none; }
+#fileProfileSuggestApply { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 8px; }
+#fileProfileSuggestDismiss { flex: 0 0 34px; height: 34px; padding: 0; }
 
 /* Les deux légendes d'action se touchaient. Le « × » se lisant seul, le mot
    « fois » est retiré de l'écran (gardé pour les lecteurs d'écran), et il reste

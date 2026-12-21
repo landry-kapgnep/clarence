@@ -75,7 +75,7 @@
     "message": "Détections complètes"
   },
   "economiser_des_tokens": {
-    "message": "Économiser des tokens"
+    "message": "Économiser des jetons"
   },
   "enregistrer": {
     "message": "Enregistrer"
@@ -84,7 +84,7 @@
     "message": "Enregistrer dans ce profil"
   },
   "etape_compression": {
-    "message": "Réduction des tokens"
+    "message": "Réduction des jetons"
   },
   "etape_detection": {
     "message": "Détection"
@@ -114,10 +114,10 @@
     "message": "Préparation…"
   },
   "extDescription": {
-    "message": "Anonymise les données sensibles avant de les coller dans ChatGPT, Claude ou Gemini. Tout reste dans votre navigateur."
+    "message": "Anonymisez vos données sensibles (textes et fichiers) en local avant de les coller dans ChatGPT, Claude ou Gemini. 100 % hors ligne."
   },
   "extName": {
-    "message": "Clarence - anonymiseur local"
+    "message": "Clarence – Anonymiseur local pour ChatGPT, Claude et Gemini"
   },
   "fermer": {
     "message": "Fermer"
@@ -180,7 +180,7 @@
     "message": "PDF reconstruit depuis des pages neuves, images conservées. Fidélité visuelle approximative."
   },
   "personnaliser_le_masquage": {
-    "message": "Personnaliser le masquage"
+    "message": "Règles de masquage"
   },
   "plus_tard": {
     "message": "Plus tard"
@@ -230,9 +230,6 @@
   "supprimer_ce_profil": {
     "message": "Supprimer ce profil"
   },
-  "sur_cette_machine": {
-    "message": "sur cette machine"
-  },
   "texte": {
     "message": "Texte"
   },
@@ -244,9 +241,6 @@
   },
   "ton_identite": {
     "message": "Ton identité"
-  },
-  "toujours_masquees": {
-    "message": "Toujours masquées"
   },
   "toujours_masquer": {
     "message": "Toujours masquer"
@@ -276,7 +270,7 @@
     "message": "Divers"
   },
   "type_email": {
-    "message": "Emails"
+    "message": "E-mails"
   },
   "type_etablissement": {
     "message": "Établissements"
@@ -303,7 +297,7 @@
     "message": "Postes"
   },
   "type_pseudo": {
-    "message": "Pseudos/handles"
+    "message": "Pseudos"
   },
   "type_reference": {
     "message": "Références"
@@ -360,9 +354,6 @@
   "mode_fichier": {
     "message": "Mode fichier"
   },
-  "choisir_un_fichier": {
-    "message": "Choisir un fichier"
-  },
   "telecharger": {
     "message": "Télécharger"
   },
@@ -381,6 +372,9 @@
   "exemple_texte_a_coller": {
     "message": "Bonjour, je suis Marie Dubois (marie.dubois@exemple.fr), pouvez-vous relire ce contrat ?"
   },
+  "exemple_outils_a_ne_pas_masquer": {
+    "message": "ChatGPT, MT, OpenAI"
+  },
   "relis_avant_de_coller": {
     "message": "Relis avant de coller : la détection n’est pas infaillible."
   },
@@ -388,10 +382,10 @@
     "message": "Glisse un fichier ici, ou clique pour le choisir"
   },
   "ajouter_emails_ecoles_employeurs": {
-    "message": "Ajouter emails, écoles, employeurs, pseudos…"
+    "message": "Ajouter des e-mails, des écoles, des employeurs, des pseudos…"
   },
   "deja_couverts_sans_rien_declarer": {
-    "message": "Emails, téléphones, IBAN : déjà repérés sans rien déclarer. Ton nom, lui, dépend d’un modèle, et un modèle rate parfois."
+    "message": "E-mails, téléphones, IBAN : déjà repérés sans rien déclarer. Ton nom, lui, dépend d’un modèle, et un modèle rate parfois."
   },
   "appliquer_profil": {
     "message": "Appliquer « $PROFIL$ »",
@@ -413,22 +407,22 @@
     }
   },
   "retirer": {
-    "message": "retirer"
+    "message": "Retirer"
   },
   "garder": {
-    "message": "garder"
+    "message": "Garder"
   },
   "placeholder": {
-    "message": "masqué"
+    "message": "Masqué"
   },
   "valeur": {
-    "message": "valeur"
+    "message": "Valeur"
   },
   "fois": {
-    "message": "fois"
+    "message": "Fois"
   },
   "profil": {
-    "message": "profil"
+    "message": "Profil"
   },
   "valider": {
     "message": "Valider"
@@ -464,5 +458,81 @@
   },
   "profil_tous_les_documents": {
     "message": "Profil : pour tous les documents"
-  }
+  },
+  "defaultTitle": { "message": "Clarence — préparer un texte" },
+  "openClarence": { "message": "Ouvrir Clarence" },
+  "identite_toujours_masquee_resume": { "message": "Vos données restent masquées, même si la détection les manque. Tout reste sur cette machine." },
+  "type_personnalise": { "message": "Perso" },
+  "apercu_un_terme": { "message": "$1 terme :" },
+  "apercu_plusieurs_termes": { "message": "$1 termes :" },
+  "element_masque_singulier": { "message": "1 élément masqué." },
+  "elements_masques_pluriel": { "message": "$1 éléments masqués." },
+  "infobulle_detection": { "message": "$1, cliquer pour retirer" },
+  "erreur_texte_trop_long": { "message": "Texte trop long ($1 caractères, maximum $2). Raccourcis-le." },
+  "erreur_analyse": { "message": "L’analyse a échoué. Rien n’a été masqué ; ne colle pas ce texte. Consulte la console pour le détail." },
+  "erreur_analyser_avant_selection": { "message": "Lance d’abord l’analyse, puis sélectionne le passage." },
+  "erreur_selectionner_texte": { "message": "Sélectionne d’abord un passage dans la zone de texte." },
+  "erreur_passage_deja_masque": { "message": "Ce passage est déjà masqué." },
+  "alerte_moteur_secours": { "message": "Détection de secours active : le moteur principal n’a pas pu démarrer. Les noms isolés, sans phrase autour (titre de CV, cellule de tableau), risquent de passer inaperçus. Relis attentivement." },
+  "alerte_detection_indisponible": { "message": "Détection des noms indisponible : seules les données structurées (e-mails, IBAN, téléphones…) ont été repérées. Relis attentivement avant de coller." },
+  "erreur_aucune_correspondance": { "message": "Aucune correspondance en mémoire. Analyse d’abord un texte." },
+  "placeholder_restitue_singulier": { "message": "1 élément restitué." },
+  "placeholders_restitues_pluriel": { "message": "$1 éléments restitués." },
+  "erreur_aucun_placeholder_connu": { "message": "Aucun élément connu à restituer dans ce texte (la table correspond à la dernière anonymisation)." },
+  "progression_chargement_modele": { "message": "Modèle… $1 %" },
+  "progression_chargement_compression": { "message": "Modèle de compression… $1 %" },
+  "options_modifiees_relancer": { "message": "Options modifiées. Relance le traitement." },
+  "options_modifiees_relancer_anonymisation": { "message": "Options modifiées. Relance l’anonymisation." },
+  "unite_octet": { "message": "o" },
+  "unite_kilo_octet": { "message": "Ko" },
+  "unite_mega_octet": { "message": "Mo" },
+  "erreur_fichier_trop_lourd": { "message": "Fichier trop lourd ($1, maximum $2)." },
+  "unite_secondes": { "message": "s" },
+  "unite_minutes": { "message": "min" },
+  "resultat_fichier_valeurs_masquees": { "message": "$1 valeurs masquées, métadonnées nettoyées." },
+  "duree_traitement": { "message": "Traité en $1." },
+  "compression_indisponible": { "message": "Compression indisponible." },
+  "reduction_tokens_resume": { "message": "≈ $1 → $2 jetons (−$3 %)." },
+  "suffixe_nettoye": { "message": "-nettoye" },
+  "suffixe_anonymise": { "message": "-anonymise" },
+  "image_metadonnees_nettoyees": { "message": "Image : métadonnées (EXIF/GPS/appareil) retirées. Le contenu visuel est inchangé." },
+  "image_metadonnees_resume": { "message": "Métadonnées retirées (EXIF, GPS, appareil). Traité en $1." },
+  "etat_reecriture_fichier": { "message": "Réécriture du fichier…" },
+  "erreur_fichier_non_anonymise": { "message": "Échec : fichier non anonymisé. Consulte la console pour le détail." },
+  "etat_envoi_dans_page": { "message": "Envoi dans la page…" },
+  "fichier_transmis_a_page": { "message": "Fichier transmis à la page. Vérifie qu’il apparaît bien avant de l’envoyer." },
+  "erreur_champ_fichier_introuvable": { "message": "Aucun champ de fichier détecté sur la page. Ouvre d’abord le menu « joindre un fichier » du site, ou utilise le téléchargement." },
+  "valeur_n_est_plus_masquee": { "message": "« $1 » n’est plus masqué." },
+  "valeur_de_nouveau_masquee": { "message": "« $1 » est de nouveau masqué." },
+  "erreur_mise_a_jour_fichier": { "message": "Mise à jour impossible. Consulte la console pour le détail." },
+  "profil_personnalise": { "message": "Personnalisé" },
+  "profil_sans_nom": { "message": "Profil sans nom" },
+  "profil_cv": { "message": "CV / Résumé" },
+  "profil_bancaire": { "message": "Relevé bancaire" },
+  "identite_champ_prenom": { "message": "Prénom(s)" },
+  "identite_champ_nom": { "message": "Nom(s) de famille" },
+  "identite_champ_emails": { "message": "Adresses e-mail" },
+  "identite_champ_telephones": { "message": "Téléphones" },
+  "identite_champ_adresse": { "message": "Adresse postale" },
+  "identite_champ_ville": { "message": "Ville" },
+  "identite_champ_date_naissance": { "message": "Date de naissance" },
+  "identite_champ_employeurs": { "message": "Employeur(s), entreprise(s)" },
+  "identite_champ_ecoles": { "message": "École(s), université(s)" },
+  "identite_champ_pseudos": { "message": "Pseudos, identifiants (GitHub, LinkedIn…)" },
+  "identite_champ_autres": { "message": "Autres termes à toujours masquer" },
+  "identite_un_terme_par_ligne": { "message": "Un terme par ligne" },
+  "poids_leger": { "message": "Léger" },
+  "poids_moyen": { "message": "Moyen" },
+  "poids_lourd": { "message": "Lourd" },
+  "poids_tres_lourd": { "message": "Très lourd" },
+  "aide_poids_image": { "message": "Une image n’a pas de texte à analyser : seules ses métadonnées sont retirées." },
+  "aide_poids_pages": { "message": "Estimation fondée sur le nombre de pages. La quantité de texte compte plus que le poids du fichier." },
+  "aide_poids_texte": { "message": "Estimation fondée sur la quantité de texte à analyser." },
+  "aide_poids_taille": { "message": "Estimation fondée sur la taille du fichier — approximative pour ce format, dont le texte est compressé." },
+  "langue": { "message": "Langue" },
+  "texte_conserve": { "message": "Texte conservé" },
+  "content_button_title": { "message": "Clarence — anonymiser vos données" },
+  "content_button_close_title": { "message": "Fermer Clarence" },
+  "defiler_vers_le_haut": { "message": "Défiler vers le haut" },
+  "defiler_vers_le_bas": { "message": "Défiler vers le bas" }
 }

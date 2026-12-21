@@ -52,6 +52,12 @@ export function appliquerTraductions(racine = document) {
       el.setAttribute(attr, msg(el.dataset[prop]));
     }
   }
-  document.documentElement.lang =
-    (typeof chrome !== 'undefined' && chrome.i18n?.getUILanguage?.().slice(0, 2)) || 'fr';
+  // L'interface existe en français et en anglais. Chrome retombe sur
+  // `default_locale` (en) pour les autres langues ; garder `lang` cohérent avec
+  // la langue réellement affichée, notamment pour la synthèse vocale et les
+  // placeholders.
+  const langueNavigateur = typeof chrome !== 'undefined'
+    ? chrome.i18n?.getUILanguage?.().toLowerCase() || 'en'
+    : 'en';
+  document.documentElement.lang = langueNavigateur.startsWith('fr') ? 'fr' : 'en';
 }

@@ -95,4 +95,4 @@ publiée fait foi.
 ## Contact
 
 Une question, un doute, un défaut à signaler :
-[github.com/landry-kapgnep/clarence/issues](https://github.com/landry-kapgnep/clarence/issues)
+consultez les coordonnées de contact indiquées sur la fiche Chrome Web Store.

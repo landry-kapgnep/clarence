@@ -1,7 +1,7 @@
 // Zéro tolérance : la cohérence du masquage/mapping est critique (docs/notes-techniques.md §Tests).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { maskText, reinject } from '../../src/engine/masking.js';
+import { maskText, reinject, estPlaceholder } from '../../src/engine/masking.js';
 
 const e = (type, value, start, source = 'ner') =>
   ({ type, value, start, end: start + value.length, source, score: 0.99 });
@@ -139,6 +139,22 @@ test('les occurrences sont comptées, propagation COMPRISE', () => {
   assert.equal(mapping[0].occurrences, 2);
 });
 
+test('locale en : placeholders en anglais et réinjection cohérente', () => {
+  const texte = 'Sarah Whitfield lives in London, born 1990-05-12, call 555-0100.';
+  const ents = [
+    e('PER', 'Sarah Whitfield', 0),
+    e('LOC', 'London', 25),
+    e('DATE_NAISSANCE', '1990-05-12', 38),
+    e('TELEPHONE', '555-0100', 55, 'regex')
+  ];
+  const { masked, mapping } = maskText(texte, ents, { locale: 'en-US' });
+  assert.equal(masked, '[PERSON_1] lives in [LOCATION_1], born [BIRTH_DATE_1], call [PHONE_1].');
+  assert.equal(reinject(masked, mapping), texte);
+  assert.equal(estPlaceholder('[PERSON_1]'), true);
+  assert.equal(estPlaceholder('BIRTH_DATE_1'), true);
+  assert.equal(estPlaceholder('[PERSONNE_1]'), true);
+});
+
 test('le compteur distingue bien les valeurs entre elles', () => {
   const texte = 'Paul écrit à Marie. Paul insiste. Paul rappelle Marie.';
   const { mapping } = maskText(texte, [e('PER', 'Paul', 0), e('PER', 'Marie', 13)]);
@@ -154,4 +170,20 @@ test('un pseudonyme réaliste est compté comme un placeholder', () => {
     pseudonymize: () => 'Noémie R. (a+b)'
   });
   assert.equal(mapping[0].occurrences, 2);
+});
+
+test('locale en : placeholders en anglais et réinjection cohérente', () => {
+  const texte = 'Sarah Whitfield lives in London, born 1990-05-12, call 555-0100.';
+  const ents = [
+    e('PER', 'Sarah Whitfield', 0),
+    e('LOC', 'London', 25),
+    e('DATE_NAISSANCE', '1990-05-12', 38),
+    e('TELEPHONE', '555-0100', 55, 'regex')
+  ];
+  const { masked, mapping } = maskText(texte, ents, { locale: 'en-US' });
+  assert.equal(masked, '[PERSON_1] lives in [LOCATION_1], born [BIRTH_DATE_1], call [PHONE_1].');
+  assert.equal(reinject(masked, mapping), texte);
+  assert.equal(estPlaceholder('[PERSON_1]'), true);
+  assert.equal(estPlaceholder('BIRTH_DATE_1'), true);
+  assert.equal(estPlaceholder('[PERSONNE_1]'), true);
 });

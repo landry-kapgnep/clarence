@@ -17,7 +17,7 @@ import {
   selectActive,
   snapToWordBoundaries,
   verifierAnnulation
-} from "./chunk-OKI6SJBV.js";
+} from "./chunk-2B7ZMSCO.js";
 import {
   createBatchedPipeline
 } from "./chunk-IT5BP6N7.js";
@@ -1191,15 +1191,17 @@ function appliquerTraductions(racine = document) {
       el.setAttribute(attr, msg(el.dataset[prop]));
     }
   }
-  document.documentElement.lang = typeof chrome !== "undefined" && chrome.i18n?.getUILanguage?.().slice(0, 2) || "fr";
+  const langueNavigateur = typeof chrome !== "undefined" ? chrome.i18n?.getUILanguage?.().toLowerCase() || "en" : "en";
+  document.documentElement.lang = langueNavigateur.startsWith("fr") ? "fr" : "en";
 }
 
 // src/popup/poids.js
+var texteUI = (cle, francais) => typeof chrome !== "undefined" && chrome.i18n?.getMessage ? msg(cle) : francais;
 var NIVEAUX = {
-  leger: { libelle: "L\xE9ger", classe: "poids-leger" },
-  moyen: { libelle: "Moyen", classe: "poids-moyen" },
-  lourd: { libelle: "Lourd", classe: "poids-lourd" },
-  tresLourd: { libelle: "Tr\xE8s lourd", classe: "poids-tres-lourd" }
+  leger: { libelle: texteUI("poids_leger", "L\xE9ger"), classe: "poids-leger" },
+  moyen: { libelle: texteUI("poids_moyen", "Moyen"), classe: "poids-moyen" },
+  lourd: { libelle: texteUI("poids_lourd", "Lourd"), classe: "poids-lourd" },
+  tresLourd: { libelle: texteUI("poids_tres_lourd", "Tr\xE8s lourd"), classe: "poids-tres-lourd" }
 };
 var SEUILS_PAGES = [
   [8, "leger"],
@@ -1237,13 +1239,13 @@ function poidsDeTraitement({ ext, taille = 0, pages = null, caracteres = null })
 function expliquerPoids(poids) {
   switch (poids.base) {
     case "image":
-      return "Une image n\u2019a pas de texte \xE0 analyser : seules les m\xE9tadonn\xE9es sont retir\xE9es.";
+      return texteUI("aide_poids_image", "Une image n\u2019a pas de texte \xE0 analyser : seules ses m\xE9tadonn\xE9es sont retir\xE9es.");
     case "pages":
-      return "Estim\xE9 d\u2019apr\xE8s le nombre de pages. Ce qui compte est la quantit\xE9 de texte, pas le poids du fichier.";
+      return texteUI("aide_poids_pages", "Estim\xE9 d\u2019apr\xE8s le nombre de pages. Ce qui compte est la quantit\xE9 de texte, pas le poids du fichier.");
     case "caracteres":
-      return "Estim\xE9 d\u2019apr\xE8s la quantit\xE9 de texte \xE0 analyser.";
+      return texteUI("aide_poids_texte", "Estim\xE9 d\u2019apr\xE8s la quantit\xE9 de texte \xE0 analyser.");
     default:
-      return "Estim\xE9 d\u2019apr\xE8s la taille du fichier \u2014 approximatif pour ce format, dont le texte est compress\xE9.";
+      return texteUI("aide_poids_taille", "Estim\xE9 d\u2019apr\xE8s la taille du fichier \u2014 approximatif pour ce format, dont le texte est compress\xE9.");
   }
 }
 
@@ -1717,17 +1719,17 @@ function createPseudonymizer({ seed = "clarence", avoid = () => false, locale = 
 var IDENTITY_KEY = "clarenceIdentity";
 var IDENTITY_ESSENTIELS = /* @__PURE__ */ new Set(["prenom", "nom"]);
 var IDENTITY_FIELDS = [
-  ["prenom", "Pr\xE9nom(s)"],
-  ["nom", "Nom(s) de famille"],
-  ["emails", "Emails"],
-  ["telephones", "T\xE9l\xE9phones"],
-  ["adresse", "Adresse postale"],
-  ["ville", "Ville"],
-  ["dateNaissance", "Date de naissance"],
-  ["employeurs", "Employeur(s), entreprise(s)"],
-  ["ecoles", "\xC9cole(s), universit\xE9(s)"],
-  ["pseudos", "Pseudos, handles (GitHub, LinkedIn\u2026)"],
-  ["autres", "Autres termes \xE0 toujours masquer"]
+  ["prenom", "identite_champ_prenom"],
+  ["nom", "identite_champ_nom"],
+  ["emails", "identite_champ_emails"],
+  ["telephones", "identite_champ_telephones"],
+  ["adresse", "identite_champ_adresse"],
+  ["ville", "identite_champ_ville"],
+  ["dateNaissance", "identite_champ_date_naissance"],
+  ["employeurs", "identite_champ_employeurs"],
+  ["ecoles", "identite_champ_ecoles"],
+  ["pseudos", "identite_champ_pseudos"],
+  ["autres", "identite_champ_autres"]
 ];
 var splitLines = (v) => String(v ?? "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
 function normalizeIdentity(raw) {
@@ -1844,8 +1846,23 @@ var TYPE_DISPLAY = {
   ETABLISSEMENT: msg("type_etablissement"),
   SANTE: msg("type_sante"),
   MISC: msg("type_divers"),
-  PERSONNALISE: "Perso"
+  PERSONNALISE: msg("type_personnalise")
 };
+var profileMessageKeys = /* @__PURE__ */ new Map([
+  ["Vierge", "profil_vierge"],
+  ["D\xE9veloppeur / Tech", "profil_dev"],
+  ["Administratif", "profil_admin"],
+  ["\xC9cole / \xC9tudes", "profil_ecole"],
+  ["R\xE9daction / Recherche", "profil_redaction"],
+  ["CV / R\xE9sum\xE9", "profil_cv"],
+  ["Relev\xE9 bancaire", "profil_bancaire"],
+  ["Sans nom", "profil_sans_nom"]
+]);
+var nomProfilAffiche = (nom) => {
+  const cle = profileMessageKeys.get(nom);
+  return cle ? msg(cle) : nom;
+};
+var nombreLocalise = (n, options) => new Intl.NumberFormat(document.documentElement.lang || "fr", options).format(n);
 var parseLines = parseTermes;
 var APERCUS_TERMES = [
   ["docKeep", "docKeepLus"],
@@ -1858,15 +1875,18 @@ function rendreApercuTermes() {
     const champ = $(idChamp), apercu = $(idApercu);
     if (!champ || !apercu) continue;
     const termes = parseTermes(champ.value);
-    apercu.textContent = termes.length ? `${termes.length} terme${termes.length > 1 ? "s" : ""} : ${termes.join(" \xB7 ")}` : "";
+    apercu.textContent = termes.length ? `${msg(termes.length === 1 ? "apercu_un_terme" : "apercu_plusieurs_termes", [nombreLocalise(termes.length)])} ${termes.join(" \xB7 ")}` : "";
   }
 }
 var nerPipe = null;
 var nerLoading = false;
 var pseudoSeed = Math.random().toString(36).slice(2);
+var uiLocale = () => document.documentElement.lang === "en" ? "en" : "fr";
 function maskOptions() {
-  if (!$("realisticToggle")?.checked) return {};
+  const locale = uiLocale();
+  if (!$("realisticToggle")?.checked) return { locale };
   return {
+    locale,
     pseudonymize: createPseudonymizer({
       seed: pseudoSeed,
       // anti-collision : jamais un pseudo déjà présent dans le texte réel
@@ -1927,7 +1947,7 @@ function annotateHTML(text, entities) {
   let cursor = 0;
   for (const e of entities) {
     html += esc(text.slice(cursor, e.start));
-    html += `<mark class="src-${e.source}" data-key="${keyOf(e)}" title="${e.type}, clic pour retirer">${esc(e.value)}</mark>`;
+    html += `<mark class="src-${e.source}" data-key="${keyOf(e)}" title="${esc(msg("infobulle_detection", [TYPE_DISPLAY[e.type] || e.type]))}">${esc(e.value)}</mark>`;
     cursor = e.end;
   }
   html += esc(text.slice(cursor));
@@ -1987,7 +2007,9 @@ function tableCorrections(mapping) {
   const triees = [...toutes].sort(
     (a, b) => ordreLignes.get(a.value) - ordreLignes.get(b.value)
   );
-  return `<table><thead><tr>
+  return `<table><thead>
+    <tr class="map-scroll-head"><th colspan="5"><button type="button" class="scroll-arrow scroll-arrow--up" aria-label="${msg("defiler_vers_le_haut")}" title="${msg("defiler_vers_le_haut")}" hidden><span aria-hidden="true">\u25B2</span></button></th></tr>
+    <tr>
       <th scope="col">${msg("placeholder")}</th>
       <th scope="col">${msg("valeur")}</th>
       <th scope="col" class="map-occ"><span class="visuellement-cache">${msg("fois")}</span></th>
@@ -1996,6 +2018,39 @@ function tableCorrections(mapping) {
     </tr></thead><tbody>${triees.map(
     (m) => `<tr${m.gardee ? ' class="gardee"' : ""}><td class="mono">${esc(m.placeholder || "")}</td><td class="mono">${esc(m.value)}</td><td class="map-occ">${m.occurrences || 1}\xD7</td><td class="map-act"><button type="button" role="switch" class="map-bascule" data-valeur="${esc(m.value)}" data-etat="${m.gardee ? "gardee" : "masque"}" data-placeholder="${esc(m.placeholder || "")}" data-occ="${m.occurrences || 1}" data-type="${esc(m.type || "")}" aria-checked="${m.gardee ? "true" : "false"}" aria-label="${msg("garder")}" title="${msg(m.gardee ? "infobulle_remasquer" : "infobulle_garder")}"><span class="poignee" aria-hidden="true"></span></button></td><td class="map-act">` + (ajoutesAuProfil.has(m.value) ? `<button type="button" class="map-profil fait" disabled aria-label="${msg("ajoute_au_profil_court")}" title="${msg("ajoute_au_profil_court")}">\u2713</button>` : `<button type="button" class="map-profil" data-valeur="${esc(m.value)}" data-type="${esc(m.type || "")}" aria-label="${msg("infobulle_au_profil")}" title="${msg("infobulle_au_profil")}">+</button>`) + `</td></tr>`
   ).join("")}</tbody></table>`;
+}
+for (const [contenuId, cadreId, basId] of [
+  ["mappingWrap", "mappingScroll", "mappingScrollDown"],
+  ["fileMappingWrap", "fileMappingScroll", "fileMappingScrollDown"]
+]) {
+  const contenu = $(contenuId);
+  const cadre = $(cadreId);
+  const bas = $(basId);
+  const actualiser = () => {
+    const maximum = contenu.scrollHeight - contenu.clientHeight;
+    const reserve = cadre.classList.contains("is-scrollable") ? 28 : 0;
+    const defilable = maximum - reserve > 1;
+    cadre.classList.toggle("is-scrollable", defilable);
+    const haut = contenu.querySelector(".scroll-arrow--up");
+    if (haut) haut.hidden = !defilable || contenu.scrollTop <= 1;
+    bas.hidden = !defilable || contenu.scrollTop >= maximum - 1;
+  };
+  const actualiserApresMiseEnPage = () => requestAnimationFrame(actualiser);
+  contenu.addEventListener("scroll", actualiser, { passive: true });
+  contenu.addEventListener("click", (ev) => {
+    if (!ev.target.closest(".scroll-arrow--up")) return;
+    contenu.scrollBy({
+      top: -Math.max(64, contenu.clientHeight * 0.8),
+      behavior: "smooth"
+    });
+  });
+  bas.addEventListener("click", () => contenu.scrollBy({
+    top: Math.max(64, contenu.clientHeight * 0.8),
+    behavior: "smooth"
+  }));
+  new MutationObserver(actualiserApresMiseEnPage).observe(contenu, { childList: true, subtree: true, characterData: true });
+  new ResizeObserver(actualiserApresMiseEnPage).observe(contenu);
+  actualiserApresMiseEnPage();
 }
 function marquerFait(bouton, libelle) {
   bouton.textContent = "\u2713";
@@ -2032,7 +2087,7 @@ function render() {
   chrome.storage?.session?.set({ clarenceMapping: mapping }).catch(() => {
   });
   $("mappingWrap").innerHTML = tableCorrections(mapping);
-  $("status").textContent = entities.length ? `${entities.length} \xE9l\xE9ment(s) masqu\xE9(s).` : msg("rien_detecte");
+  $("status").textContent = entities.length ? msg(entities.length === 1 ? "element_masque_singulier" : "elements_masques_pluriel", [nombreLocalise(entities.length)]) : msg("rien_detecte");
   $("status").className = "status";
   refreshOverlayIfOpen();
 }
@@ -2049,7 +2104,7 @@ function createNerWorker() {
     const msg2 = ev.data || {};
     if (msg2.type === "progress" && msg2.total) {
       const pct = Math.round(msg2.loaded / msg2.total * 100);
-      setStatus(`Mod\xE8le\u2026 ${pct} %`);
+      setStatus(msg2("progression_chargement_modele", [nombreLocalise(pct)]));
       const ratio = msg2.loaded / msg2.total;
       if (!$("fileMode")?.hidden) avancerEtape("detection", ratio);
       else setTextProgress(ratio);
@@ -2154,7 +2209,7 @@ async function ensureCompression() {
     const msg2 = ev.data || {};
     if (msg2.type === "progress" && msg2.total) {
       const pct = Math.round(msg2.loaded / msg2.total * 100);
-      fileSetStatus(`Mod\xE8le de compression\u2026 ${pct} %`);
+      fileSetStatus(msg2("progression_chargement_compression", [nombreLocalise(pct)]));
       return;
     }
     if (msg2.id == null) return;
@@ -2223,7 +2278,7 @@ async function analyze() {
   const text = $("input").value;
   if (!text.trim()) return;
   if (text.length > MAX_INPUT) {
-    setStatus(`Texte trop long (${text.length.toLocaleString("fr-FR")} caract\xE8res, max ${MAX_INPUT.toLocaleString("fr-FR")}). D\xE9coupe-le.`, "error");
+    setStatus(msg("erreur_texte_trop_long", [nombreLocalise(text.length), nombreLocalise(MAX_INPUT)]), "error");
     return;
   }
   if (text !== currentText) {
@@ -2253,7 +2308,7 @@ async function analyze() {
   } catch (err) {
     console.error("[clarence]", err);
     $("results").hidden = true;
-    setStatus("Analyse \xE9chou\xE9e. Rien n\u2019a \xE9t\xE9 masqu\xE9, ne colle pas ce texte. D\xE9tail dans la console.", "error");
+    setStatus(msg("erreur_analyse"), "error");
   } finally {
     setProcessing(false);
     setTextProgress(null);
@@ -2264,15 +2319,15 @@ function maskSelection() {
   const ta = $("input");
   const s = ta.selectionStart, e = ta.selectionEnd;
   if (ta.value !== currentText) {
-    setStatus("Lance Analyser d\u2019abord, puis s\xE9lectionne le passage.", "error");
+    setStatus(msg("erreur_analyser_avant_selection"), "error");
     return;
   }
   if (s === e) {
-    setStatus("S\xE9lectionne d\u2019abord un passage dans la zone de texte.", "error");
+    setStatus(msg("erreur_selectionner_texte"), "error");
     return;
   }
   if (manualEntities.some((m) => m.start === s && m.end === e)) {
-    setStatus("Ce passage est d\xE9j\xE0 masqu\xE9.", "error");
+    setStatus(msg("erreur_passage_deja_masque"), "error");
     return;
   }
   manualEntities.push({
@@ -2300,11 +2355,11 @@ function setStatus(msg2, cls = "") {
 var ENGINE_MESSAGES = {
   bert: {
     cls: "fallback",
-    texte: "D\xE9tection de secours active : le moteur principal n'a pas pu d\xE9marrer. Les noms isol\xE9s sans phrase autour (titre de CV, cellule de tableau) risquent d'\xEAtre manqu\xE9s. Relis attentivement."
+    texte: msg("alerte_moteur_secours")
   },
   none: {
     cls: "none",
-    texte: "D\xE9tection des noms INDISPONIBLE : seules les donn\xE9es structur\xE9es (emails, IBAN, t\xE9l\xE9phones\u2026) ont \xE9t\xE9 rep\xE9r\xE9es. Relis attentivement avant de coller."
+    texte: msg("alerte_detection_indisponible")
   }
 };
 function renderEngineBadge(id) {
@@ -2350,7 +2405,7 @@ $("reinjectBtn").addEventListener("click", () => {
   if (!txt.trim()) return;
   const st = $("reinjectStatus");
   if (!lastMapping.length) {
-    st.textContent = "Aucune correspondance en m\xE9moire. Analyse un texte d\u2019abord.";
+    st.textContent = msg("erreur_aucune_correspondance");
     st.className = "status error";
     return;
   }
@@ -2361,7 +2416,7 @@ $("reinjectBtn").addEventListener("click", () => {
   $("reinjected").textContent = truncated ? lastReinjected.slice(0, PREVIEW_LIMIT) + "\u2026" : lastReinjected;
   $("reinjectedMoreBtn").hidden = !truncated;
   $("copyReinjectBtn").hidden = false;
-  st.textContent = found ? `${found} placeholder(s) restitu\xE9(s).` : "Aucun placeholder connu dans ce texte (la table correspond \xE0 la derni\xE8re anonymisation).";
+  st.textContent = found ? msg(found === 1 ? "placeholder_restitue_singulier" : "placeholders_restitues_pluriel", [nombreLocalise(found)]) : msg("erreur_aucun_placeholder_connu");
   st.className = "status " + (found ? "active" : "error");
   refreshOverlayIfOpen();
 });
@@ -2442,7 +2497,7 @@ $("fileTypeToggles")?.addEventListener("change", (ev) => {
   invalidateFileResult();
 });
 function invalidateFileResult() {
-  if (annulerRunFichier("Options modifi\xE9es. Relance de l\u2019anonymisation.")) return;
+  if (annulerRunFichier(msg("options_modifiees_relancer_anonymisation"))) return;
   if (!fileOutBlob) return;
   fileOutBlob = null;
   compressionInfo = null;
@@ -2450,7 +2505,7 @@ function invalidateFileResult() {
   fileOutName = "";
   $("fileResults").hidden = true;
   $("dragCard").hidden = true;
-  fileSetStatus("Options modifi\xE9es. Relance.");
+  fileSetStatus(msg("options_modifiees_relancer"));
 }
 for (const id of ["pdfModeLight", "pdfModePreserve", "fileRealisticToggle", "filePseudoLocale"]) {
   $(id)?.addEventListener("change", invalidateFileResult);
@@ -2497,9 +2552,9 @@ function afficherPoids(file, ext) {
   })();
 }
 function humanSize(bytes) {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} Ko`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
+  if (bytes < 1024) return `${nombreLocalise(bytes)} ${msg("unite_octet")}`;
+  if (bytes < 1024 * 1024) return `${nombreLocalise(bytes / 1024, { maximumFractionDigits: 0 })} ${msg("unite_kilo_octet")}`;
+  return `${nombreLocalise(bytes / (1024 * 1024), { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${msg("unite_mega_octet")}`;
 }
 function setChosenFile(file) {
   if (!file) return;
@@ -2509,7 +2564,7 @@ function setChosenFile(file) {
     return;
   }
   if (file.size > MAX_FILE_BYTES) {
-    fileSetStatus(`Fichier trop lourd (${humanSize(file.size)}, max ${humanSize(MAX_FILE_BYTES)}).`, "error");
+    fileSetStatus(msg("erreur_fichier_trop_lourd", [humanSize(file.size), humanSize(MAX_FILE_BYTES)]), "error");
     return;
   }
   annulerRunFichier("");
@@ -2549,12 +2604,15 @@ function setChosenFile(file) {
   majVisibiliteCompression(ext);
   $("fileAnalyzeBtn").textContent = FILE_TYPES[ext].metadataOnly ? msg("nettoyer_les_metadonnees") : msg("anonymiser_le_fichier");
   $("fileResults").hidden = true;
+  $("fileProfileSuggest").hidden = true;
   fileSetStatus("");
 }
 function fileMaskOptions(units = []) {
-  if (!$("fileRealisticToggle")?.checked) return {};
+  const locale = uiLocale();
+  if (!$("fileRealisticToggle")?.checked) return { locale };
   const joined = units.map((u) => u.text).join("\n");
   return {
+    locale,
     pseudonymize: createPseudonymizer({
       seed: pseudoSeed,
       avoid: (v) => joined.includes(v),
@@ -2590,7 +2648,7 @@ async function basculerGardeFichier(valeur, garder, infos) {
     const forceTerms = termesAMasquer();
     let mapping;
     if (r.mode === "pdf") {
-      const { reconstructPdf } = await import("./pdf-reconstruct-R2QVP5KJ.js");
+      const { reconstructPdf } = await import("./pdf-reconstruct-JHIIKVZP.js");
       const pdflib = await import("./es-RR6ZCDY3.js");
       const res = await reconstructPdf(r.tampon.slice(0), {
         entitesConnues: r.entites,
@@ -2603,7 +2661,7 @@ async function basculerGardeFichier(valeur, garder, infos) {
       fileOutBlob = new Blob([res.buffer], { type: "application/pdf" });
       mapping = res.mapping;
     } else {
-      const { anonymizeUnits } = await import("./anonymize-units-Z32R5X56.js");
+      const { anonymizeUnits } = await import("./anonymize-units-VXOX6B4Z.js");
       const { results, mapping: m } = await anonymizeUnits(r.units, {
         entitesConnues: r.entites,
         intitules: r.intitules,
@@ -2617,15 +2675,15 @@ async function basculerGardeFichier(valeur, garder, infos) {
       fileOutBlob = new Blob([await r.adapter.stripMetadata(masked)], { type: r.kind.mime });
       mapping = m;
     }
-    showFileResults(mapping, r.kind.mime.startsWith("text/"));
-    fileSetStatus(garder ? `\xAB ${valeur} \xBB n\u2019est plus masqu\xE9.` : `\xAB ${valeur} \xBB est de nouveau masqu\xE9.`);
+    showFileResults(mapping);
+    fileSetStatus(msg(garder ? "valeur_n_est_plus_masquee" : "valeur_de_nouveau_masquee", [valeur]));
   } catch (err) {
     console.error("[clarence]", err);
     champ.value = avant;
     if (garder) lignesGardees.delete(valeur);
     else lignesGardees.set(valeur, infos);
     rendreApercuTermes();
-    fileSetStatus("Mise \xE0 jour impossible. D\xE9tail en console.", "error");
+    fileSetStatus(msg("erreur_mise_a_jour_fichier"), "error");
   } finally {
     btn.disabled = false;
   }
@@ -2654,23 +2712,32 @@ function majSousOptions() {
 var majVisibiliteTaux = majSousOptions;
 function formatDuree(ms) {
   const s = ms / 1e3;
-  if (s < 10) return `${s.toFixed(1)} s`;
-  if (s < 60) return `${Math.round(s)} s`;
+  if (s < 10) return `${nombreLocalise(s, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${msg("unite_secondes")}`;
+  if (s < 60) return `${nombreLocalise(Math.round(s))} ${msg("unite_secondes")}`;
   const min = Math.floor(s / 60);
   const reste = Math.round(s % 60);
-  return reste ? `${min} min ${reste}` : `${min} min`;
+  return reste ? `${nombreLocalise(min)} ${msg("unite_minutes")} ${nombreLocalise(reste)} ${msg("unite_secondes")}` : `${nombreLocalise(min)} ${msg("unite_minutes")}`;
 }
-function showFileResults(mapping, copyable, duree) {
+function showFileResults(mapping, duree) {
   lastMapping = mapping;
   chrome.storage?.session?.set({ clarenceMapping: mapping }).catch(() => {
   });
   const triees = [...mapping].sort((a, b) => (b.occurrences || 0) - (a.occurrences || 0));
   $("fileMappingWrap").innerHTML = tableCorrections(mapping);
-  const suffixe = (duree ? ` ${duree}.` : "") + (compressionEchouee ? ` \u26A0 Compression indisponible : ${compressionEchouee}.` : "") + (compressionInfo ? ` \u2248 ${compressionInfo.avant} \u2192 ${compressionInfo.apres} tokens (\u2212${Math.round((1 - compressionInfo.apres / compressionInfo.avant) * 100)} %).` : "");
-  $("fileSummary").textContent = (mapping.length ? `${mapping.length} valeurs masqu\xE9es, m\xE9tadonn\xE9es nettoy\xE9es.` : msg("aucune_donnee_sensible")) + suffixe;
+  const morceauxResume = [mapping.length ? msg("resultat_fichier_valeurs_masquees", [nombreLocalise(mapping.length)]) : msg("aucune_donnee_sensible")];
+  if (duree) morceauxResume.push(msg("duree_traitement", [duree]));
+  if (compressionEchouee) morceauxResume.push(msg("compression_indisponible"));
+  if (compressionInfo) {
+    const reduction = Math.round((1 - compressionInfo.apres / compressionInfo.avant) * 100);
+    morceauxResume.push(msg("reduction_tokens_resume", [
+      nombreLocalise(compressionInfo.avant),
+      nombreLocalise(compressionInfo.apres),
+      nombreLocalise(reduction)
+    ]));
+  }
+  $("fileSummary").textContent = morceauxResume.join(" ");
   $("fileSummary").className = "status active";
   $("fileResults").hidden = false;
-  $("fileCopyBtn").hidden = !copyable;
   $("reinjectSection").hidden = false;
   $("dragCard").hidden = !document.body.classList.contains("panel-mode");
 }
@@ -2731,7 +2798,7 @@ function rendreEtapes() {
     const pct = document.createElement("span");
     pct.className = "etape-pct";
     pct.setAttribute("aria-hidden", "true");
-    pct.textContent = `${Math.round(Math.max(0, Math.min(1, e.ratio)) * 100)} %`;
+    pct.textContent = nombreLocalise(Math.max(0, Math.min(1, e.ratio)), { style: "percent", maximumFractionDigits: 0 });
     libelle.append(nom, pct);
     const piste = document.createElement("div");
     piste.className = "progress-track";
@@ -3125,6 +3192,7 @@ function annulerRunFichier(motif) {
 }
 async function processFile() {
   if (!chosenFile) return;
+  $("fileProfileSuggest").hidden = true;
   annulerRunFichier("");
   fileRegen = null;
   const source = chosenFile;
@@ -3153,12 +3221,11 @@ async function processFile() {
       const cleaned2 = await adapter.stripMetadata(await source.arrayBuffer(), { mime: kind.mime });
       verifierAnnulation(signal);
       fileOutBlob = new Blob([cleaned2], { type: kind.mime });
-      fileOutName = source.name.replace(/(\.[^.]+)$/, "-nettoye$1");
-      $("fileMappingWrap").innerHTML = "<p>Image : m\xE9tadonn\xE9es (EXIF/GPS/appareil) retir\xE9es. Le contenu visuel n'est pas modifi\xE9.</p>";
-      $("fileSummary").textContent = `M\xE9tadonn\xE9es retir\xE9es (EXIF, GPS, appareil). Trait\xE9 en ${formatDuree(performance.now() - debut)}.`;
+      fileOutName = source.name.replace(/(\.[^.]+)$/, `${msg("suffixe_nettoye")}$1`);
+      $("fileMappingWrap").textContent = msg("image_metadonnees_nettoyees");
+      $("fileSummary").textContent = msg("image_metadonnees_resume", [formatDuree(performance.now() - debut)]);
       $("fileSummary").className = "status active";
       $("fileResults").hidden = false;
-      $("fileCopyBtn").hidden = true;
       $("dragCard").hidden = !document.body.classList.contains("panel-mode");
       fileSetStatus("");
       return;
@@ -3176,7 +3243,7 @@ async function processFile() {
       fileSetStatus(msg("etat_lecture_pdf"));
       await ensureNER();
       verifierAnnulation(signal);
-      const { reconstructPdf } = await import("./pdf-reconstruct-R2QVP5KJ.js");
+      const { reconstructPdf } = await import("./pdf-reconstruct-JHIIKVZP.js");
       const pdflib = await import("./es-RR6ZCDY3.js");
       const tampon = await source.arrayBuffer();
       const { buffer: outBuf, mapping: mapping2, entitesContextuelles: entitesContextuelles2 } = await reconstructPdf(tampon, {
@@ -3202,12 +3269,12 @@ async function processFile() {
       fileOutBlob = new Blob([outBuf], { type: "application/pdf" });
       fileOutName = source.name.replace(/(\.[^.]+)$/, "-anonymise$1");
       fileRegen = { mode: "pdf", tampon, entites: entitesContextuelles2, source, kind, ext };
-      showFileResults(mapping2, false, formatDuree(performance.now() - debut));
+      showFileResults(mapping2, formatDuree(performance.now() - debut));
       renderEngineBadge("fileEngineBadge");
       fileSetStatus("");
       return;
     }
-    const { anonymizeUnits } = await import("./anonymize-units-Z32R5X56.js");
+    const { anonymizeUnits } = await import("./anonymize-units-VXOX6B4Z.js");
     const input = kind.text ? new TextDecoder("utf-8", { ignoreBOM: true }).decode(await source.arrayBuffer()) : await source.arrayBuffer();
     const { units, intitules } = await adapter.extractTextUnits(input);
     if (!units.length) {
@@ -3260,12 +3327,12 @@ async function processFile() {
     }
     terminerEtape("detection");
     const byId = new Map(results.map((r) => [r.id, { maskedText: r.maskedText, entities: r.entities }]));
-    fileSetStatus("R\xE9\xE9criture du fichier\u2026");
+    fileSetStatus(msg("etat_reecriture_fichier"));
     const masked = await adapter.applyMask(input, byId, { compresserUnite: crochetCompression() });
     const cleaned = await adapter.stripMetadata(masked);
     verifierAnnulation(signal);
     fileOutBlob = new Blob([cleaned], { type: kind.mime });
-    fileOutName = kind.outExt ? source.name.replace(/\.[^.]+$/, "-anonymise" + kind.outExt) : source.name.replace(/(\.[^.]+)$/, "-anonymise$1");
+    fileOutName = kind.outExt ? source.name.replace(/\.[^.]+$/, `${msg("suffixe_anonymise")}${kind.outExt}`) : source.name.replace(/(\.[^.]+)$/, `${msg("suffixe_anonymise")}$1`);
     fileRegen = {
       mode: "standard",
       input,
@@ -3277,7 +3344,7 @@ async function processFile() {
       kind,
       ext
     };
-    showFileResults(mapping, kind.mime.startsWith("text/"), formatDuree(performance.now() - debut));
+    showFileResults(mapping, formatDuree(performance.now() - debut));
     renderEngineBadge("fileEngineBadge");
     fileSetStatus("");
   } catch (err) {
@@ -3289,7 +3356,7 @@ async function processFile() {
     compressionEchouee = null;
     $("fileResults").hidden = true;
     $("dragCard").hidden = true;
-    fileSetStatus("\xC9chec : fichier non anonymis\xE9. D\xE9tail en console.", "error");
+    fileSetStatus(msg("erreur_fichier_non_anonymise"), "error");
   } finally {
     if (courant()) {
       fileRun = null;
@@ -3324,7 +3391,6 @@ for (const btn of document.querySelectorAll(".mode-btn")) {
     $("toggleReinjectBtn").textContent = msg("desanonymiser_une_reponse_bouton");
   });
 }
-$("filePickBtn").addEventListener("click", () => $("fileInput").click());
 $("fileInput").addEventListener("change", (ev) => setChosenFile(ev.target.files[0]));
 for (const [idChamp] of APERCUS_TERMES) {
   $(idChamp)?.addEventListener("input", rendreApercuTermes);
@@ -3371,7 +3437,7 @@ function demanderCategorie(bouton) {
   const choisi = CATEGORIE_PAR_TYPE[bouton.dataset.type] || "autres";
   const bulle = document.createElement("div");
   bulle.className = "bulle-categorie";
-  bulle.innerHTML = `<select class="mini-select" aria-label="${msg("infobulle_au_profil")}">` + IDENTITY_FIELDS.map(([k, label]) => `<option value="${k}"${k === choisi ? " selected" : ""}>${esc(label)}</option>`).join("") + `</select><button type="button" class="bulle-ok" aria-label="${msg("valider")}" title="${msg("valider")}">\u2713</button>`;
+  bulle.innerHTML = `<select class="mini-select" aria-label="${msg("infobulle_au_profil")}">` + IDENTITY_FIELDS.map(([k, labelKey]) => `<option value="${k}"${k === choisi ? " selected" : ""}>${esc(msg(labelKey))}</option>`).join("") + `</select><button type="button" class="bulle-ok" aria-label="${msg("valider")}" title="${msg("valider")}">\u2713</button>`;
   document.body.appendChild(bulle);
   const r = bouton.getBoundingClientRect();
   const large = bulle.offsetWidth;
@@ -3416,7 +3482,7 @@ $("fileResetBtn").addEventListener("click", () => {
   $("filePoids").hidden = true;
   $("fileOptions").hidden = true;
   $("fileResults").hidden = true;
-  $("fileCopyBtn").hidden = true;
+  $("fileProfileSuggest").hidden = true;
   $("dragCard").hidden = true;
   fileSetStatus("");
 });
@@ -3429,29 +3495,28 @@ for (const id of ["fileCompress", "fileRealisticToggle", "realisticToggle"]) {
 majSousOptions();
 $("fileAnalyzeBtn").addEventListener("click", processFile);
 $("fileDownloadBtn").addEventListener("click", downloadFile);
-$("fileCopyBtn").addEventListener("click", async () => {
-  if (!fileOutBlob) return;
-  await navigator.clipboard.writeText(await fileOutBlob.text());
-  $("fileCopyStatus").textContent = msg("copie");
-  $("fileCopyStatus").className = "status active";
-  setTimeout(() => {
-    $("fileCopyStatus").textContent = "";
-  }, 4e3);
-});
 $("dragCard").addEventListener("click", () => {
   if (!fileOutBlob) return;
   window.parent.postMessage({ clarenceDeliverFile: { blob: fileOutBlob, name: fileOutName } }, "*");
-  fileSetStatus("Envoi dans la page\u2026");
+  fileSetStatus(msg("etat_envoi_dans_page"));
 });
 window.addEventListener("message", (ev) => {
   const result = ev.data && ev.data.clarenceDeliverResult;
   if (!result) return;
   fileSetStatus(
-    result.delivered ? "Fichier transmis \xE0 la page. V\xE9rifie qu'il appara\xEEt bien avant d'envoyer." : "Aucun champ de fichier d\xE9tect\xE9 sur la page. Ouvre d'abord le menu \xAB joindre \xBB du site, ou utilise le t\xE9l\xE9chargement.",
+    result.delivered ? msg("fichier_transmis_a_page") : msg("erreur_champ_fichier_introuvable"),
     result.delivered ? "active" : "error"
   );
 });
 var dropzone = $("dropzone");
+dropzone.addEventListener("click", (ev) => {
+  if (ev.target !== $("fileInput")) $("fileInput").click();
+});
+dropzone.addEventListener("keydown", (ev) => {
+  if (ev.target !== dropzone || ev.key !== "Enter" && ev.key !== " ") return;
+  ev.preventDefault();
+  $("fileInput").click();
+});
 for (const evName of ["dragenter", "dragover"]) {
   dropzone.addEventListener(evName, (ev) => {
     ev.preventDefault();
@@ -3486,12 +3551,12 @@ function montrerSuggestion({ prefixe, texte, entites }) {
     if (motsDeForme(type).every((m) => deja.has(m))) return;
   }
   $(prefixe + "SuggestTxt").textContent = msg("suggestion_profil", [msg("format_" + type)]);
-  $(prefixe + "SuggestApply").textContent = msg("appliquer_profil", [profil]);
+  $(prefixe + "SuggestApply").textContent = prefixe === "fileProfile" ? msg("appliquer") : msg("appliquer_profil", [nomProfilAffiche(profil)]);
   barre.hidden = false;
   $(prefixe + "SuggestApply").onclick = () => {
     bar.selectionner(profil);
     barre.hidden = true;
-    setStatus(msg("profil_applique", [profil]), "ok");
+    setStatus(msg("profil_applique", [nomProfilAffiche(profil)]), "ok");
   };
   $(prefixe + "SuggestDismiss").onclick = () => {
     suggestionsEcartees.add(type);
@@ -3568,7 +3633,7 @@ async function bindProfileBar(cfg) {
   if (!sel) return;
   let profiles = await loadProfiles();
   const refill = (selected) => {
-    sel.innerHTML = '<option value="">(personnalis\xE9)</option>' + profiles.map((p) => `<option${p.name === selected ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+    sel.innerHTML = `<option value="">${esc(msg("profil_personnalise"))}</option>` + profiles.map((p) => `<option value="${esc(p.name)}"${p.name === selected ? " selected" : ""}>${esc(nomProfilAffiche(p.name))}</option>`).join("");
   };
   refill();
   barresDeProfil.set(cfg.selectId, {
@@ -3604,7 +3669,7 @@ async function bindProfileBar(cfg) {
   });
   $(cfg.deleteId)?.addEventListener("click", async () => {
     if (!sel.value) return;
-    if (!await demanderConfirmation(msg("supprimer_le_profil", [sel.value]), msg("supprimer"))) return;
+    if (!await demanderConfirmation(msg("supprimer_le_profil", [nomProfilAffiche(sel.value)]), msg("supprimer"))) return;
     profiles = await deleteProfile(sel.value);
     refill();
   });
@@ -3659,10 +3724,10 @@ function identityForceTerms() {
 function buildIdentityForm() {
   const wrap = $("identityFields");
   if (!wrap) return;
-  const champ = ([key, label]) => `
+  const champ = ([key, labelKey]) => `
     <div class="identity-field-${key}">
-      <label class="field-label" for="identity_${key}">${esc(label)}</label>
-      <textarea class="mini" id="identity_${key}" placeholder="Un terme par ligne"></textarea>
+      <label class="field-label" for="identity_${key}">${esc(msg(labelKey))}</label>
+      <textarea class="mini" id="identity_${key}" placeholder="${esc(msg("identite_un_terme_par_ligne"))}"></textarea>
     </div>`;
   const essentiels = IDENTITY_FIELDS.filter(([k]) => IDENTITY_ESSENTIELS.has(k));
   const reste = IDENTITY_FIELDS.filter(([k]) => !IDENTITY_ESSENTIELS.has(k));
