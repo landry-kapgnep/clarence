@@ -357,3 +357,13 @@ test('le mot de liaison n\'est jamais AVALÉ dans la valeur masquée', () => {
     assert.doesNotMatch(e.value, /\bis\b/, 'mot de liaison avalé : ' + e.value);
   }
 });
+
+test('sondes de formulaire (Piste 2) : paires Libellé + Valeur pour PER, DATE_NAISSANCE et types sensibles', () => {
+  assert.equal(find('Nom                   MARCHESSEAU\nPrénom(s)             THIBAULT', 'PER').map(e => e.value).join('|'), 'MARCHESSEAU|THIBAULT');
+  assert.equal(find('Last name: Whitfield\nFirst name: Sarah', 'PER').map(e => e.value).join('|'), 'Whitfield|Sarah');
+  assert.equal(find('Nom : NÉANT', 'PER').length, 0);
+  assert.equal(find('Date de naissance     16 octobre 1994', 'DATE_NAISSANCE')[0]?.value, '16 octobre 1994');
+  assert.equal(find('Nationalité : Portugaise', 'NATIONALITE')[0]?.value, 'Portugaise');
+  assert.equal(find('Poste : Aide-soignante de nuit', 'POSTE')[0]?.value, 'Aide-soignante de nuit');
+  assert.equal(find('Diagnostic : Diabète de type 2', 'SANTE')[0]?.value, 'Diabète de type 2');
+});

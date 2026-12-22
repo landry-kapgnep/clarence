@@ -442,6 +442,43 @@ export const REGEX_PATTERNS = [
     ),
     extract: 1,
     validate: m => !STOP_NOMS_CIVILITE.has(m.split(/\s+/)[0].toLowerCase())
+  },
+  {
+    // Sonde de formulaire (Piste 2) : paires « Libellé : Valeur » ou alignées
+    // par 2+ espaces pour les noms/prénoms là où GLiNER perd le signal.
+    type: 'PER',
+    re: /(?:^|[\r\n])\s*(?:nom(?:\s+de\s+(?:famille|naissance|jeune\s+fille)|[ \t]+d['’]usage)?|pr[ée]nom(?:\(s\)|s)?|last\s+name|first\s+name|full\s+name|surname|given\s+name|apellidos?|nombres?|nachname|vorname)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{2,60}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: m => !/^(?:n[ée]ant|none|n\/a|-+|inconnu|unknown)$/i.test(m)
+      && /^\p{Lu}/u.test(m)
+      && !STOP_NOMS_CIVILITE.has(m.split(/\s+/)[0].toLowerCase())
+  },
+  {
+    // Sonde de formulaire pour date de naissance (FR/EN/ES/DE).
+    type: 'DATE_NAISSANCE',
+    re: /(?:^|[\r\n])\s*(?:date\s+de\s+naissance|n[ée](?:e)?\s+le|date\s+of\s+birth|birth\s*date|dob|fecha\s+de\s+nacimiento|geburtsdatum)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{4,40}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: m => /\d/.test(m)
+  },
+  {
+    // Sondes déterministes pour types sensibles souvent ratés par GLiNER :
+    // restent filtrées par `disabledTypes` si l'utilisateur les laisse décochés.
+    type: 'NATIONALITE',
+    re: /(?:^|[\r\n])\s*(?:nationalit[ée]|nationality|nacionalidad|staatsangeh[öo]rigkeit)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{3,40}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: m => /\p{L}{3}/u.test(m) && !/^(?:n[ée]ant|none|n\/a|-+)$/i.test(m)
+  },
+  {
+    type: 'POSTE',
+    re: /(?:^|[\r\n])\s*(?:poste(?:\s+occup[ée])?|fonction|job\s+title|position|cargo|beruf)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{3,60}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: m => /\p{L}{3}/u.test(m) && !/^(?:n[ée]ant|none|n\/a|-+)$/i.test(m)
+  },
+  {
+    type: 'SANTE',
+    re: /(?:^|[\r\n])\s*(?:diagnostic|pathologie|maladie|allergie|medical\s+condition|allergy|suivi\s+m[ée]dical)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{3,80}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: m => /\p{L}{3}/u.test(m) && !/^(?:n[ée]ant|none|n\/a|-+|aucun(?:e)?)$/i.test(m)
   }
 ];
 

@@ -524,6 +524,41 @@ var REGEX_PATTERNS = [
     ),
     extract: 1,
     validate: (m) => !STOP_NOMS_CIVILITE.has(m.split(/\s+/)[0].toLowerCase())
+  },
+  {
+    // Sonde de formulaire (Piste 2) : paires « Libellé : Valeur » ou alignées
+    // par 2+ espaces pour les noms/prénoms là où GLiNER perd le signal.
+    type: "PER",
+    re: /(?:^|[\r\n])\s*(?:nom(?:\s+de\s+(?:famille|naissance|jeune\s+fille)|[ \t]+d['’]usage)?|pr[ée]nom(?:\(s\)|s)?|last\s+name|first\s+name|full\s+name|surname|given\s+name|apellidos?|nombres?|nachname|vorname)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{2,60}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: (m) => !/^(?:n[ée]ant|none|n\/a|-+|inconnu|unknown)$/i.test(m) && new RegExp("^\\p{Lu}", "u").test(m) && !STOP_NOMS_CIVILITE.has(m.split(/\s+/)[0].toLowerCase())
+  },
+  {
+    // Sonde de formulaire pour date de naissance (FR/EN/ES/DE).
+    type: "DATE_NAISSANCE",
+    re: /(?:^|[\r\n])\s*(?:date\s+de\s+naissance|n[ée](?:e)?\s+le|date\s+of\s+birth|birth\s*date|dob|fecha\s+de\s+nacimiento|geburtsdatum)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{4,40}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: (m) => /\d/.test(m)
+  },
+  {
+    // Sondes déterministes pour types sensibles souvent ratés par GLiNER :
+    // restent filtrées par `disabledTypes` si l'utilisateur les laisse décochés.
+    type: "NATIONALITE",
+    re: /(?:^|[\r\n])\s*(?:nationalit[ée]|nationality|nacionalidad|staatsangeh[öo]rigkeit)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{3,40}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: (m) => new RegExp("\\p{L}{3}", "u").test(m) && !/^(?:n[ée]ant|none|n\/a|-+)$/i.test(m)
+  },
+  {
+    type: "POSTE",
+    re: /(?:^|[\r\n])\s*(?:poste(?:\s+occup[ée])?|fonction|job\s+title|position|cargo|beruf)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{3,60}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: (m) => new RegExp("\\p{L}{3}", "u").test(m) && !/^(?:n[ée]ant|none|n\/a|-+)$/i.test(m)
+  },
+  {
+    type: "SANTE",
+    re: /(?:^|[\r\n])\s*(?:diagnostic|pathologie|maladie|allergie|medical\s+condition|allergy|suivi\s+m[ée]dical)\s*(?:[:=]|[ \t]{2,})\s*([^\r\n\t]{3,80}?)(?=[ \t]*(?:$|[\r\n]))/gim,
+    extract: 1,
+    validate: (m) => new RegExp("\\p{L}{3}", "u").test(m) && !/^(?:n[ée]ant|none|n\/a|-+|aucun(?:e)?)$/i.test(m)
   }
 ];
 function detectRegex(text) {
@@ -3991,12 +4026,12 @@ function boostCase(text) {
     return tok;
   }).join("");
 }
-function chunkText(text) {
-  if (text.length <= CHUNK_SIZE) return [{ offset: 0, text }];
+function chunkText(text, chunkSize = CHUNK_SIZE, overlap = CHUNK_OVERLAP) {
+  if (text.length <= chunkSize) return [{ offset: 0, text }];
   const chunks = [];
   let pos = 0;
   while (pos < text.length) {
-    let end = Math.min(pos + CHUNK_SIZE, text.length);
+    let end = Math.min(pos + chunkSize, text.length);
     if (end < text.length) {
       const window = text.slice(pos, end);
       const lastBreak = Math.max(
@@ -4004,11 +4039,11 @@ function chunkText(text) {
         window.lastIndexOf(". "),
         window.lastIndexOf(" ")
       );
-      if (lastBreak > CHUNK_SIZE * 0.5) end = pos + lastBreak + 1;
+      if (lastBreak > chunkSize * 0.5) end = pos + lastBreak + 1;
     }
     chunks.push({ offset: pos, text: text.slice(pos, end) });
     if (end >= text.length) break;
-    pos = end - CHUNK_OVERLAP;
+    pos = end - overlap;
   }
   return chunks;
 }

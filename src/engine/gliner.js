@@ -287,13 +287,19 @@ export function adoucirCasse(texte) {
   });
 }
 
+// P18 : la détection GLiNER se dilue sur les unités longues (89 % à 200 c.
+// contre 79 % à 1000 c.). Des fenêtres courtes préservent le rappel sur les
+// documents denses (CV, formulaires) et les longs paragraphes.
+export const GLINER_CHUNK_SIZE = 320;
+export const GLINER_CHUNK_OVERLAP = 60;
+
 export async function detectGliner(text, glinerPipeline, { onProgress, disabledTypes } = {}) {
   if (!glinerPipeline) return [];
   const desactives = disabledTypes || new Set();
   const groupesActifs = GROUPES.filter(g => typesDuGroupe(g).some(t => !desactives.has(t)));
   if (!groupesActifs.length) return [];
 
-  const chunks = chunkText(text);
+  const chunks = chunkText(text, GLINER_CHUNK_SIZE, GLINER_CHUNK_OVERLAP);
   // Total exact des passes qui seront réellement exécutées : compter
   // `chunks × groupes` inclurait celles que `pertinent` va sauter, et la barre
   // de progression n'atteindrait jamais 100 %.

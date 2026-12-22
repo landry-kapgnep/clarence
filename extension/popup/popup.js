@@ -17,7 +17,7 @@ import {
   selectActive,
   snapToWordBoundaries,
   verifierAnnulation
-} from "./chunk-2B7ZMSCO.js";
+} from "./chunk-ISAGVWDT.js";
 import {
   createBatchedPipeline
 } from "./chunk-IT5BP6N7.js";
@@ -230,12 +230,14 @@ function adoucirCasse(texte) {
     return lettres[0] + suite;
   });
 }
+var GLINER_CHUNK_SIZE = 320;
+var GLINER_CHUNK_OVERLAP = 60;
 async function detectGliner(text, glinerPipeline, { onProgress, disabledTypes: disabledTypes2 } = {}) {
   if (!glinerPipeline) return [];
   const desactives = disabledTypes2 || /* @__PURE__ */ new Set();
   const groupesActifs = GROUPES.filter((g) => typesDuGroupe(g).some((t) => !desactives.has(t)));
   if (!groupesActifs.length) return [];
-  const chunks = chunkText(text);
+  const chunks = chunkText(text, GLINER_CHUNK_SIZE, GLINER_CHUNK_OVERLAP);
   let total = 0;
   for (const { text: c } of chunks) {
     for (const g of groupesActifs) if (!g.pertinent || g.pertinent(c)) total++;
@@ -2648,7 +2650,7 @@ async function basculerGardeFichier(valeur, garder, infos) {
     const forceTerms = termesAMasquer();
     let mapping;
     if (r.mode === "pdf") {
-      const { reconstructPdf } = await import("./pdf-reconstruct-JHIIKVZP.js");
+      const { reconstructPdf } = await import("./pdf-reconstruct-WDP5FH7P.js");
       const pdflib = await import("./es-RR6ZCDY3.js");
       const res = await reconstructPdf(r.tampon.slice(0), {
         entitesConnues: r.entites,
@@ -2661,7 +2663,7 @@ async function basculerGardeFichier(valeur, garder, infos) {
       fileOutBlob = new Blob([res.buffer], { type: "application/pdf" });
       mapping = res.mapping;
     } else {
-      const { anonymizeUnits } = await import("./anonymize-units-VXOX6B4Z.js");
+      const { anonymizeUnits } = await import("./anonymize-units-A7P7OI5G.js");
       const { results, mapping: m } = await anonymizeUnits(r.units, {
         entitesConnues: r.entites,
         intitules: r.intitules,
@@ -3243,7 +3245,7 @@ async function processFile() {
       fileSetStatus(msg("etat_lecture_pdf"));
       await ensureNER();
       verifierAnnulation(signal);
-      const { reconstructPdf } = await import("./pdf-reconstruct-JHIIKVZP.js");
+      const { reconstructPdf } = await import("./pdf-reconstruct-WDP5FH7P.js");
       const pdflib = await import("./es-RR6ZCDY3.js");
       const tampon = await source.arrayBuffer();
       const { buffer: outBuf, mapping: mapping2, entitesContextuelles: entitesContextuelles2 } = await reconstructPdf(tampon, {
@@ -3274,7 +3276,7 @@ async function processFile() {
       fileSetStatus("");
       return;
     }
-    const { anonymizeUnits } = await import("./anonymize-units-VXOX6B4Z.js");
+    const { anonymizeUnits } = await import("./anonymize-units-A7P7OI5G.js");
     const input = kind.text ? new TextDecoder("utf-8", { ignoreBOM: true }).decode(await source.arrayBuffer()) : await source.arrayBuffer();
     const { units, intitules } = await adapter.extractTextUnits(input);
     if (!units.length) {

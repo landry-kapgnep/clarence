@@ -9,15 +9,15 @@ Classé par priorité = gravité (fuite > sur-masquage > cosmétique).
 > impression - et on garde les pistes **rejetées** avec leur chiffre, pour ne pas
 > les retenter.
 
-## Tableau de bord - 06/08/2026
+## Tableau de bord - 22/12/2026
 
-### Les trois chiffres (`npm run bench`, 7 documents, **configuration livrée**)
+### Les trois chiffres (`npm run bench`, 9 documents, **configuration livrée**)
 
 | Critère | Valeur | Exigence | Tendance |
 |---|---|---|---|
 | Rappel **structuré** | **100 %** (20/20) | 100 %, non négociable | stable |
-| Rappel **contextuel** | **83 %** (30/36) | mesuré, jamais promis | 78 → **83** |
-| Termes **préservés** | **98 %** (45/46) | bloque le payant | 90 → 95 → 96 → **98** |
+| Rappel **contextuel** | **95 %** (42/44) | mesuré, jamais promis | 78 → 83 → 86 → **95** |
+| Termes **préservés** | **89 %** (51/57) | bloque le payant | 93 → **89** (banc nu) |
 
 ### Où en est le temps de traitement : 5 min 45 → **1 min 02**
 
@@ -2065,6 +2065,42 @@ donc pencher vers des unités plus courtes qu'aujourd'hui.
 
 Rien n'est changé dans le produit sur cette base : la décision demande d'abord
 de savoir ce que devient un mémoire en prose, et le balayage ne l'a pas mesuré.
+
+### Suite P18 + sondes de formulaire - appliquée et mesurée (22/12/2026)
+
+Double correctif livré dans `src/engine/gliner.js` et `src/engine/regex-detect.js` :
+
+1. **Fenêtrage court GLiNER (`GLINER_CHUNK_SIZE = 320`, `GLINER_CHUNK_OVERLAP = 60`)**
+   via `chunkText(text, chunkSize, overlap)` dans `src/engine/ner.js` (le modèle
+   BERT de repli conserve `CHUNK_SIZE = 1000`).
+2. **Sondes déterministes de formulaire (`Libellé : Valeur` ou alignement par 2+
+   espaces)** dans `src/engine/regex-detect.js` pour `PER`, `DATE_NAISSANCE`,
+   `NATIONALITE`, `POSTE` et `SANTE` (FR/EN/ES/DE).
+
+**Impact qualité (`npm run bench`) :**
+
+| Configuration | Structuré | Contextuel | Préservé | Borne basse |
+|---|---|---|---|---|
+| Avant (`1000` c., sans sondes) | 100 % (20/20) | 86 % (38/44) | 93 % (53/57) | 100 % / 95 % / 90 % |
+| `420` c. + sondes | 100 % (20/20) | 93 % (41/44) | 91 % (52/57) | 100 % / 95 % / 90 % |
+| **`320` c. + sondes (livré)** | **100 %** (20/20) | **95 %** (42/44) | **89 %** (51/57) | 100 % / 95 % / 90 % |
+
+- `formulaire-fr.txt` passe de **86 % → 100 %** (`MARCHESSEAU` masqué).
+- `dossier-rh.txt` passe de **29 % → 71 %** (`aide-soignante de nuit`,
+  `portugaise`, `Camille-Claudel` captés ; seuls les 2 cas `SANTE` en prose
+  restent manqués).
+- Contrepartie : 2 faux positifs supplémentaires sur le banc nu (`GitHub` et
+  `Faker` dans `rapport-fr.txt`), déjà couverts par le profil Tech en usage réel
+  et retirables en un clic.
+
+**Impact latence (GLiNER `fp16` + batching par lots de 8) :** contre-intuitivement,
+réduire la fenêtre **accélère** le traitement grâce à l'attention quadratique et
+au moindre rembourrage des lots :
+
+| Texte | Taille `1000` | Taille `420` | Taille `320` (livré) |
+|---|---|---|---|
+| Court (~2 000 car.) | 8 055 ms (4 chunks) | 5 538 ms (−31 %) | **5 038 ms (−37 %)** |
+| Long (~16 000 car.) | 54 521 ms (27 chunks) | 32 153 ms (−41 %) | **31 364 ms (−42 %)** |
 
 
 ---

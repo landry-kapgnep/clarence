@@ -70,12 +70,12 @@ export function boostCase(text) {
 
 // Découpe en fenêtres { offset, text } couvrant tout le texte, coupées de
 // préférence sur un séparateur, avec recouvrement entre fenêtres.
-export function chunkText(text) {
-  if (text.length <= CHUNK_SIZE) return [{ offset: 0, text }];
+export function chunkText(text, chunkSize = CHUNK_SIZE, overlap = CHUNK_OVERLAP) {
+  if (text.length <= chunkSize) return [{ offset: 0, text }];
   const chunks = [];
   let pos = 0;
   while (pos < text.length) {
-    let end = Math.min(pos + CHUNK_SIZE, text.length);
+    let end = Math.min(pos + chunkSize, text.length);
     if (end < text.length) {
       const window = text.slice(pos, end);
       const lastBreak = Math.max(
@@ -83,11 +83,11 @@ export function chunkText(text) {
         window.lastIndexOf('. '),
         window.lastIndexOf(' ')
       );
-      if (lastBreak > CHUNK_SIZE * 0.5) end = pos + lastBreak + 1;
+      if (lastBreak > chunkSize * 0.5) end = pos + lastBreak + 1;
     }
     chunks.push({ offset: pos, text: text.slice(pos, end) });
     if (end >= text.length) break;
-    pos = end - CHUNK_OVERLAP;
+    pos = end - overlap;
   }
   return chunks;
 }
