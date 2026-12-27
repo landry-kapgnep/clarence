@@ -17,6 +17,8 @@ import { chunkText, snapToWordBoundaries, bridgeNameParts } from '../../src/engi
 import { mergeEntities } from '../../src/engine/merge.js';
 import { selectActive, filterByRules, forcedMasks } from '../../src/engine/selection.js';
 import { maskText } from '../../src/engine/masking.js';
+import { estVocabulaireCourant } from '../../src/engine/vocabulaire.js';
+import { filtrerParPrecision } from '../../src/engine/precision.js';
 import { anonymizeUnits } from '../../src/files/anonymize-units.js';
 import { CORPUS } from '../../tests/bench/verite-terrain.mjs';
 
@@ -45,63 +47,74 @@ const tLoad = performance.now();
 const clf = await pipeline('token-classification', modelId, { quantized: true });
 console.error(`[prêt en ${Math.round(performance.now() - tLoad)} ms]`);
 
-// Reconstruit les groupes BIO aussi bien en WordPiece (##) qu'en SentencePiece (▁).
-function regrouperSousTokens(raw, seuil = 0.55) {
+// Mots-outils / déterminants / conjonctions des 4 langues : ne peuvent jamais
+// constituer à eux seuls une entité (garde-fou anti-propagation catastrophique).
+const MOTS_OUTILS = new Set([
+  'the', 'a', 'an', 'or', 'and', 'of', 'in', 'on', 'at', 'to', 'for', 'by', 'with', 'from', 'as', 'is', 'are', 'was', 'were', 'be', 'it', 'this', 'that', 'these', 'those', 'still', 'however',
+  'le', 'la', 'les', 'un', 'une', 'des', 'du', 'de', 'et', 'ou', 'en', 'au', 'aux', 'dans', 'par', 'pour', 'sur', 'avec', 'sans', 'ce', 'cette', 'ces', 'il', 'elle', 'on',
+  'el', 'los', 'las', 'un', 'una', 'y', 'o', 'pero', 'con', 'sin', 'por', 'para',
+  'der', 'die', 'das', 'ein', 'eine', 'und', 'oder', 'mit', 'von', 'zu', 'im', 'am',
+]);
+
+// Reconstruit et localise directement dans `text` jeton par jeton (insensible
+// aux espaces autour des traits d'union « 1988-03-14 », « Camille-Claudel »,
+// « Al-Mansour » que WordPiece découpe en tokens séparés sans « ## »).
+function extraireEntitesBio(text, raw, seuil = 0.60) {
   const utiliseSentencePiece = raw.some(t => String(t.word || '').includes('\u2581'));
-  const groups = [];
-  let cur = null;
+  let cursor = 0;
+  const tokensLoc = [];
 
   for (const tok of raw) {
-    if (!tok.entity || tok.entity === 'O') {
+    const w = String(tok.word || '');
+    const piece = utiliseSentencePiece
+      ? w.replace(/^\u2581/, '')
+      : (w.startsWith('##') ? w.slice(2) : w);
+    if (!piece || piece === '[UNK]') continue;
+    const idx = text.indexOf(piece, cursor);
+    if (idx === -1) continue;
+    tokensLoc.push({
+      entity: tok.entity,
+      score: tok.score,
+      start: idx,
+      end: idx + piece.length,
+      colle: utiliseSentencePiece ? !w.startsWith('\u2581') : w.startsWith('##'),
+    });
+    cursor = idx + piece.length;
+  }
+
+  const groups = [];
+  let cur = null;
+  for (const t of tokensLoc) {
+    if (!t.entity || t.entity === 'O') {
       if (cur) { groups.push(cur); cur = null; }
       continue;
     }
-    const type = tok.entity.replace(/^[BI]-/, '');
-    const w = String(tok.word || '');
-    let piece;
-    let colleAuPrecedent;
-    if (utiliseSentencePiece) {
-      colleAuPrecedent = !w.startsWith('\u2581');
-      piece = w.replace(/^\u2581/, '');
-    } else {
-      colleAuPrecedent = w.startsWith('##');
-      piece = colleAuPrecedent ? w.slice(2) : w;
-    }
-    if (!piece) continue;
-
-    const debutEntite = tok.entity.startsWith('B-') || !cur || cur.type !== type;
-    if (debutEntite && !colleAuPrecedent) {
+    const type = t.entity.replace(/^[BI]-/, '');
+    // Deux tokens appartiennent à la même entité si le type continue (I-TYPE,
+    // sous-mot collé, ou trait d'union interne sans saut de ligne entre eux).
+    const memeLigne = cur && !text.slice(cur.end, t.start).includes('\n') && (t.start - cur.end) <= 2;
+    const debut = (t.entity.startsWith('B-') && !t.colle) || !cur || cur.type !== type || !memeLigne;
+    if (debut) {
       if (cur) groups.push(cur);
-      cur = { type, text: piece, minScore: tok.score };
-    } else if (!cur) {
-      cur = { type, text: piece, minScore: tok.score };
+      cur = { type, start: t.start, end: t.end, minScore: t.score };
     } else {
-      cur.text += colleAuPrecedent ? piece : ' ' + piece;
-      cur.minScore = Math.min(cur.minScore, tok.score);
+      cur.end = t.end;
+      cur.minScore = Math.min(cur.minScore, t.score);
     }
   }
   if (cur) groups.push(cur);
-  return groups.filter(g => g.minScore >= seuil && g.text.trim().length >= 2);
-}
 
-function localiser(text, groups) {
-  let cursor = 0;
-  const out = [];
-  for (const g of groups) {
-    const idx = text.indexOf(g.text, cursor);
-    if (idx === -1) continue;
-    out.push({
+  return groups
+    .filter(g => g.minScore >= seuil && (g.end - g.start) >= 2)
+    .map(g => ({
       type: g.type,
-      value: g.text,
-      start: idx,
-      end: idx + g.text.length,
+      value: text.slice(g.start, g.end),
+      start: g.start,
+      end: g.end,
       source: 'ner',
       score: g.minScore,
       validated: 'n/a',
-    });
-    cursor = idx + g.text.length;
-  }
-  return out;
+    }));
 }
 
 async function detectBio(text) {
@@ -109,15 +122,20 @@ async function detectBio(text) {
   const all = [];
   for (const { offset, text: chunk } of chunks) {
     const raw = await clf(chunk, { ignore_labels: [] });
-    for (const e of localiser(chunk, regrouperSousTokens(raw))) {
+    for (const e of extraireEntitesBio(chunk, raw)) {
       all.push({ ...e, start: e.start + offset, end: e.end + offset });
     }
   }
   snapToWordBoundaries(text, all);
   bridgeNameParts(text, all);
+  const texteCase = /\p{Lu}/u.test(text);
   const seen = new Set();
   return all
     .filter(e => {
+      const valNorm = e.value.trim().toLowerCase();
+      if (MOTS_OUTILS.has(valNorm)) return false;
+      if ((e.type === 'ORG' || e.type === 'LOC') && estVocabulaireCourant(e.value)) return false;
+      if ((e.type === 'PER' || e.type === 'ORG' || e.type === 'LOC') && texteCase && !/\p{Lu}/u.test(e.value)) return false;
       const k = `${e.start}:${e.end}:${e.type}`;
       if (seen.has(k)) return false;
       seen.add(k);
@@ -158,25 +176,26 @@ async function anonymiser(fichier) {
   const chemin = fichier.startsWith('.') ? join(dossierBench, fichier) : join(dossierBench, 'corpus', fichier);
   const ext = extname(fichier).toLowerCase();
   const detecter = (t) => detectBio(t);
+  const arbitre = async (ents, txt) => filtrerParPrecision(ents, txt);
 
   if (ext === '.pdf') {
     const { reconstructPdf } = await import('../../src/files/pdf-reconstruct.js');
     const { PDFDocument, StandardFonts } = await import('pdf-lib');
     const { buffer } = await reconstructPdf(new Uint8Array(readFileSync(chemin)).buffer, {
-      nerPipeline: clf, nerDetect: detecter, deps: { PDFDocument, StandardFonts },
+      nerPipeline: clf, nerDetect: detecter, arbitre, deps: { PDFDocument, StandardFonts },
     });
     return await texteDuPdf(buffer);
   }
   if (ext === '.csv') {
     const adapter = await import('../../src/files/csv-adapter.js');
     const { results } = await anonymizeUnits(adapter.extractTextUnits(readFileSync(chemin, 'utf8')).units, {
-      nerPipeline: clf, nerDetect: detecter,
+      nerPipeline: clf, nerDetect: detecter, arbitre,
     });
     return results.map(r => r.maskedText).join('\n');
   }
   const texte = readFileSync(chemin, 'utf8');
   const rx = [...detectRegex(texte), ...detectPhonesIntl(texte)];
-  const ner = await detectBio(texte);
+  const ner = filtrerParPrecision(await detectBio(texte), texte);
   return maskText(texte, filterByRules(selectActive(mergeEntities(rx, ner), forcedMasks(texte, []), new Set()), {})).masked;
 }
 

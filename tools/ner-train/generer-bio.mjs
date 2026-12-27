@@ -27,6 +27,7 @@ export const LABELS_BIO = [
   'B-NATIONALITE', 'I-NATIONALITE',
   'B-ETABLISSEMENT', 'I-ETABLISSEMENT',
   'B-SANTE', 'I-SANTE',
+  'B-REFERENCE', 'I-REFERENCE',
 ];
 const SET_LABELS = new Set(LABELS_BIO);
 
@@ -46,6 +47,11 @@ const TECH_ET_PUBLIC = [
     'Prisma', 'GraphQL', 'gRPC', 'Linux', 'Ubuntu', 'AWS', 'GCP', 'Azure', 'Cloudflare',
     'Slack', 'Notion', 'Figma', 'Jira', 'Jenkins', 'SonarQube', 'Pytest', 'Vitest',
     'IA', 'NSI', 'SQL', 'API', 'REST', 'JWT', 'CI/CD', 'ETL', 'BDD', 'LAMP',
+    // Codes techniques standard qui ressemblent à des matricules mais n'en sont PAS
+    'UTF-8', 'ISO-8859-1', 'SHA-256', 'AES-256', 'RSA-2048', 'TLS-1.3', 'HTTP-2',
+    'RFC-4180', 'GPT-4', 'GPT-3.5', 'LLaMA-3', 'COVID-19', 'B2B', 'B2C', 'SaaS',
+    'LLMs', 'Large Language Models', 'Machine Translation', 'Translation',
+    'Natural Language Processing', 'Deep Learning', 'Artificial Intelligence',
   ]),
 ];
 
@@ -56,11 +62,21 @@ const PIEGES_STRUCTURELS = [
     'SOMMAIRE', 'INTRODUCTION', 'CONCLUSION', 'REMERCIEMENTS', 'ANNEXE', 'ANNEXE 2',
     'ANEXO 5', 'ANLAGE 6', 'COORDONNÉES', 'EXPÉRIENCES PROFESSIONNELLES',
     'PERSÖNLICHE DATEN', 'SPRACHEN', 'AUSBILDUNG', 'BERUFSERFAHRUNG',
+    'AUTRES CANDIDATS', 'DATOS PERSONALES', 'budget formation',
     'Unternehmen', 'Abteilung', 'Masculin', 'Féminin', 'Sexe', 'NÉANT', 'NONE',
     'RÉPUBLIQUE FRANÇAISE', 'MINISTÈRE DE LA JUSTICE', 'BUT Informatique',
     'Licence Informatique', 'Master 2', 'Baccalauréat Général',
   ]),
 ];
+
+// Pluriels génériques de métiers / rôles dans de la prose académique ou métier :
+// « many translators use LLMs » = 'O', contrairement au poste individuel d'une personne.
+const ROLES_GENERIQUES_PLURIEL = {
+  fr: ['les traducteurs', 'les professionnels', 'les chercheurs', 'les développeurs', 'les étudiants', 'les ingénieurs', 'les utilisateurs', 'les candidats', 'les médecins', 'les soignants'],
+  en: ['translators', 'professionals', 'researchers', 'developers', 'students', 'engineers', 'practitioners', 'participants', 'users', 'clinicians', 'reviewers'],
+  es: ['los traductores', 'los profesionales', 'los investigadores', 'los estudiantes', 'los ingenieros', 'los usuarios'],
+  de: ['Übersetzer', 'Fachleute', 'Forscher', 'Entwickler', 'Studierende', 'Ingenieure', 'Anwender'],
+};
 
 const CIVILITES = {
   fr: ['M.', 'Mme', 'Madame', 'Monsieur', 'Dr', 'Me', 'Pr'],
@@ -252,6 +268,14 @@ function genPlageDates(lang) {
   return `${m1}. ${a1} - ${m2}. ${a2}`;
 }
 
+function genReference() {
+  const p = tirer(['EMP', 'MAT', 'CUST', 'DOS', 'CTR', 'REF', 'ADH', 'PAT', 'USR', 'CLI', 'BADGE']);
+  const n = String(entier(1, 99999)).padStart(entier(4, 6), '0');
+  if (chance(0.65)) return `${p}-${n}`;
+  if (chance(0.5)) return `${p}-${entier(2018, 2026)}-${n.slice(0, 4)}`;
+  return `${p}/${entier(2018, 2026)}/${n.slice(0, 4)}`;
+}
+
 // ── Constructeur de flux BIO (zéro désalignement possible) ──────────────────
 class ConstructeurBio {
   constructor() {
@@ -296,13 +320,15 @@ function ajouterPhraseProse(b, lang) {
         .texte(', occupe le poste de').entite('POSTE', genPoste('fr'))
         .texte('chez').entite('ORG', genOrg('fr')).texte('depuis').texte(String(entier(2017, 2025))).texte('.');
     } else if (r < 0.78) {
-      b.texte('Suite à un').entite('SANTE', genSante('fr')).texte(', un aménagement pour le poste de')
-        .entite('POSTE', genPoste('fr')).texte('a été demandé à').entite('LOC', genLoc('fr')).texte('.');
+      b.texte('Salarié').entite('PER', genPersonne('fr')).texte('(matricule').entite('REFERENCE', genReference())
+        .texte(') : suite à un').entite('SANTE', genSante('fr')).texte(', aménagement pour le poste de')
+        .entite('POSTE', genPoste('fr')).texte('à').entite('LOC', genLoc('fr')).texte('.');
     } else {
-      // Phrase neutre riche en négatifs durs et technos (100 % 'O')
-      b.texte(tirer(['L’architecture repose sur', 'La migration vers', 'Le module de', 'L’évaluation porte sur']))
-        .texte(tirer(TECH_ET_PUBLIC)).texte('et').texte(tirer(TECH_ET_PUBLIC))
-        .texte('pour assurer').texte(tirer(NEGATIFS_DURS)).texte('en').texte(genPlageDates('fr')).texte('.');
+      // Phrase neutre riche en rôles génériques pluriels, technos et mots académiques (100 % 'O')
+      b.texte(tirer(['Toutefois,', 'Cependant,', 'En pratique,', 'Dans ce domaine,']))
+        .texte(tirer(ROLES_GENERIQUES_PLURIEL.fr)).texte('utilisent').texte(tirer(TECH_ET_PUBLIC))
+        .texte('et').texte(tirer(TECH_ET_PUBLIC)).texte('pour').texte(tirer(PIEGES_STRUCTURELS))
+        .texte('sur la période').texte(genPlageDates('fr')).texte('.');
     }
     return;
   }
@@ -311,21 +337,22 @@ function ajouterPhraseProse(b, lang) {
     if (r < 0.25) {
       b.texte(tirer(['The review was led by', 'Report submitted to', 'Approved by', 'Coordinated with']));
       if (avecCiv) b.texte(tirer(CIVILITES.en));
-      b.entite('PER', genPersonne('en')).texte('at').entite('ORG', genOrg('en'))
-        .texte('in').entite('LOC', genLoc('en')).texte('.');
+      b.entite('PER', genPersonne('en')).texte('(ID').entite('REFERENCE', genReference())
+        .texte(') at').entite('ORG', genOrg('en')).texte('in').entite('LOC', genLoc('en')).texte('.');
     } else if (r < 0.50) {
       b.texte(tirer(['Patient', 'Employee', 'Applicant']));
       b.entite('PER', genPersonne('en')).texte('(born').entite('DATE_NAISSANCE', genDateNaissance('en'))
         .texte(',').entite('NATIONALITE', tirer(NATIONALITES.en)).texte('national) was admitted to')
         .entite('ETABLISSEMENT', genEtablissement('en')).texte('for').entite('SANTE', genSante('en')).texte('.');
-    } else if (r < 0.75) {
+    } else if (r < 0.72) {
       b.entite('PER', genPersonne('en')).texte('works as a').entite('POSTE', genPoste('en'))
         .texte('for').entite('ORG', genOrg('en')).texte('and requires accommodations due to')
         .entite('SANTE', genSante('en')).texte('.');
     } else {
-      b.texte(tirer(['The pipeline integrates', 'Benchmarks compare', 'Production deployment uses']))
-        .texte(tirer(TECH_ET_PUBLIC)).texte('with').texte(tirer(TECH_ET_PUBLIC))
-        .texte('across').texte(genPlageDates('en')).texte('without regression.');
+      b.texte(tirer(['Still,', 'However,', 'Furthermore,', 'In this field,', 'Across the data,']))
+        .texte('many').texte(tirer(ROLES_GENERIQUES_PLURIEL.en)).texte('rely on')
+        .texte(tirer(TECH_ET_PUBLIC)).texte('or').texte(tirer(TECH_ET_PUBLIC))
+        .texte('for translation quality and workflow evaluation during').texte(genPlageDates('en')).texte('.');
     }
     return;
   }
@@ -465,7 +492,7 @@ function construireCellule(b, lang) {
     b.texte(tirer([...TECH_ET_PUBLIC, ...PIEGES_STRUCTURELS]));
     return;
   }
-  const type = tirer(['PER', 'PER_SEUL', 'ORG', 'LOC', 'DATE_NAISSANCE', 'POSTE', 'SANTE', 'ETABLISSEMENT', 'NATIONALITE']);
+  const type = tirer(['PER', 'PER_SEUL', 'ORG', 'LOC', 'DATE_NAISSANCE', 'POSTE', 'SANTE', 'ETABLISSEMENT', 'NATIONALITE', 'REFERENCE']);
   if (type === 'PER') b.entite('PER', genPersonne(lang, tirer(['complet', 'maj', 'initiale'])));
   else if (type === 'PER_SEUL') b.entite('PER', genPersonne(lang, 'nom_seul'));
   else if (type === 'ORG') b.entite('ORG', genOrg(lang));
@@ -474,6 +501,7 @@ function construireCellule(b, lang) {
   else if (type === 'POSTE') b.entite('POSTE', genPoste(lang));
   else if (type === 'SANTE') b.entite('SANTE', genSante(lang));
   else if (type === 'ETABLISSEMENT') b.entite('ETABLISSEMENT', genEtablissement(lang));
+  else if (type === 'REFERENCE') b.entite('REFERENCE', genReference());
   else b.entite('NATIONALITE', tirer(NATIONALITES[lang]));
 }
 
