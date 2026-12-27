@@ -18,10 +18,10 @@ Le générateur est **compositionnel** (anti-*template overfitting*) et couvre :
 
 ```bash
 pip install transformers datasets accelerate sentencepiece protobuf onnx onnxruntime
-python tools/ner-train/entrainer.py --corpus corpus-bio.jsonl --model microsoft/mdeberta-v3-small --out ./modele-ner
+python tools/ner-train/entrainer.py --corpus corpus-bio.jsonl --model distilbert/distilbert-base-multilingual-cased --out ./modele-ner
 ```
 
-*(Plan B 100 % WordPiece si besoin : `--model distilbert/distilbert-base-multilingual-cased`.)*
+*(Alternative plus lourde 278M params : `--model microsoft/mdeberta-v3-base`.)*
 
 ## 3. Exporter en ONNX `int8` par canal et vérifier la parité PyTorch
 

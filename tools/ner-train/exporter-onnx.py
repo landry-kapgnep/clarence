@@ -7,6 +7,7 @@ Usage :
     python tools/ner-train/exporter-onnx.py --model ./modele-ner --out ./modele-ner-onnx
 """
 import argparse
+import inspect
 from pathlib import Path
 
 import numpy as np
@@ -53,14 +54,20 @@ def main():
         inputs = (*inputs, sample["token_type_ids"])
         dynamic_axes["token_type_ids"] = {0: "batch", 1: "seq"}
 
-    torch.onnx.export(
-        model,
-        inputs,
-        str(fp32_path),
+    export_kwargs = dict(
         input_names=input_names,
         output_names=["logits"],
         dynamic_axes=dynamic_axes,
         opset_version=14,
+    )
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        export_kwargs["dynamo"] = False
+
+    torch.onnx.export(
+        model,
+        inputs,
+        str(fp32_path),
+        **export_kwargs,
     )
 
     quantize_dynamic(

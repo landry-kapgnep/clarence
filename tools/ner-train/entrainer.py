@@ -101,7 +101,7 @@ def compute_metrics(eval_pred):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--corpus", type=Path, required=True)
-    parser.add_argument("--model", default="microsoft/mdeberta-v3-small")
+    parser.add_argument("--model", default="distilbert/distilbert-base-multilingual-cased")
     parser.add_argument("--out", type=Path, default=Path("./modele-ner"))
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch-size", type=int, default=16)

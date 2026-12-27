@@ -126,4 +126,4 @@ Mesures réelles dans Chrome sur un mémoire de 75 pages (`docs/verification-chr
   4. `npm run injection` : rappel sur prose réelle avec PII synthétiques injectées en 4 langues.
 - **Chantier R&D ouvert — Piste 3 (`tools/ner-train/`) :**
   - Remplacer `gliner_small-v2` (292 Mo, 3 passes, aveugle sur `SANTE`/`POSTE`) par un encodeur BIO fine-tuné sur corpus synthétique multilingue (1 seule passe, ~140 Mo int8).
-  - Modèle choisi : `microsoft/mdeberta-v3-small` (`DebertaV2ForTokenClassification`, nativement supporté par `@xenova/transformers@2.17.2`), avec `distilbert-base-multilingual-cased` en plan B éprouvé sur ORT 1.14.
+  - Modèle choisi : `distilbert/distilbert-base-multilingual-cased` (135 M params → ~135 Mo en `int8`, 6 couches donc 2× plus rapide qu'un `base` 12 couches, nativement supporté par `@xenova/transformers@2.17.2` et ORT 1.14), avec `microsoft/mdeberta-v3-base` (278 M params) en alternative plus lourde.
