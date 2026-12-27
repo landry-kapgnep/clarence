@@ -50,3 +50,9 @@ CLAUDE.md
 docs/cadrage-mvp.md
 .claude/
 Notes Clarence.txt
+
+# Cache Python et poids locaux entraînés (Piste 3)
+__pycache__/
+*.pyc
+modele-ner*/
+modele-ner*.zip
