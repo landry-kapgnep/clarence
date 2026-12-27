@@ -14,6 +14,7 @@ import { env, pipeline } from '@xenova/transformers';
 import { detectRegex } from '../../src/engine/regex-detect.js';
 import { detectPhonesIntl } from '../../src/engine/phone-intl.js';
 import { chunkText, snapToWordBoundaries, bridgeNameParts } from '../../src/engine/ner.js';
+import { desaccentuer, adoucirCasse } from '../../src/engine/gliner.js';
 import { mergeEntities } from '../../src/engine/merge.js';
 import { selectActive, filterByRules, forcedMasks } from '../../src/engine/selection.js';
 import { maskText } from '../../src/engine/masking.js';
@@ -25,6 +26,7 @@ import { CORPUS } from '../../tests/bench/verite-terrain.mjs';
 const ici = dirname(fileURLToPath(import.meta.url));
 const dossierBench = resolve(ici, '../../tests/bench');
 const cible = process.argv[2];
+const SEUIL = Number(process.argv[3]) || 0.60;
 if (!cible) {
   console.error('Usage : node tools/ner-train/evaluer-banc.mjs <chemin-modele-ner-onnx>');
   process.exit(1);
@@ -59,7 +61,7 @@ const MOTS_OUTILS = new Set([
 // Reconstruit et localise directement dans `text` jeton par jeton (insensible
 // aux espaces autour des traits d'union « 1988-03-14 », « Camille-Claudel »,
 // « Al-Mansour » que WordPiece découpe en tokens séparés sans « ## »).
-function extraireEntitesBio(text, raw, seuil = 0.60) {
+function extraireEntitesBio(text, raw, seuil = SEUIL) {
   const utiliseSentencePiece = raw.some(t => String(t.word || '').includes('\u2581'));
   let cursor = 0;
   const tokensLoc = [];
@@ -121,9 +123,21 @@ async function detectBio(text) {
   const chunks = chunkText(text, 380, 60);
   const all = [];
   for (const { offset, text: chunk } of chunks) {
-    const raw = await clf(chunk, { ignore_labels: [] });
-    for (const e of extraireEntitesBio(chunk, raw)) {
-      all.push({ ...e, start: e.start + offset, end: e.end + offset });
+    const variantes = [chunk];
+    const nu = desaccentuer(chunk);
+    const casse = adoucirCasse(chunk);
+    if (nu !== chunk) variantes.push(nu);
+    if (casse !== chunk) variantes.push(casse);
+    for (const v of variantes) {
+      const raw = await clf(v, { ignore_labels: [] });
+      for (const e of extraireEntitesBio(v, raw)) {
+        all.push({
+          ...e,
+          value: chunk.slice(e.start, e.end),
+          start: e.start + offset,
+          end: e.end + offset,
+        });
+      }
     }
   }
   snapToWordBoundaries(text, all);
