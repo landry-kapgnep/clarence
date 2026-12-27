@@ -42,6 +42,7 @@ def main():
         "Amandine Rousseau travaille chez Korrigane Labs à Nantes.",
         return_tensors="pt",
     )
+    accepts_token_type_ids = "token_type_ids" in inspect.signature(model.forward).parameters
     input_names = ["input_ids", "attention_mask"]
     inputs = (sample["input_ids"], sample["attention_mask"])
     dynamic_axes = {
@@ -49,10 +50,22 @@ def main():
         "attention_mask": {0: "batch", 1: "seq"},
         "logits": {0: "batch", 1: "seq"},
     }
-    if "token_type_ids" in sample:
+    if "token_type_ids" in sample and accepts_token_type_ids:
         input_names.append("token_type_ids")
         inputs = (*inputs, sample["token_type_ids"])
         dynamic_axes["token_type_ids"] = {0: "batch", 1: "seq"}
+
+    class OnnxWrapper(torch.nn.Module):
+        def __init__(self, inner, names):
+            super().__init__()
+            self.inner = inner
+            self.names = names
+
+        def forward(self, *tensors):
+            kw = dict(zip(self.names, tensors))
+            return self.inner(**kw).logits
+
+    wrapper = OnnxWrapper(model, input_names).eval()
 
     export_kwargs = dict(
         input_names=input_names,
@@ -64,7 +77,7 @@ def main():
         export_kwargs["dynamo"] = False
 
     torch.onnx.export(
-        model,
+        wrapper,
         inputs,
         str(fp32_path),
         **export_kwargs,
@@ -78,7 +91,7 @@ def main():
     )
 
     with torch.no_grad():
-        pt_logits = model(**sample).logits.numpy()
+        pt_logits = model(**{k: sample[k] for k in input_names}).logits.numpy()
 
     sess = ort.InferenceSession(str(int8_path), providers=["CPUExecutionProvider"])
     ort_inputs = {k: sample[k].numpy() for k in input_names}
